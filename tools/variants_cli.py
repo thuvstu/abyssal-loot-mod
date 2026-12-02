@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from PIL import Image, ImageDraw  # noqa: E402
 
+from art import provenance  # noqa: E402
 from art import hd_weapons, variants as V  # noqa: E402
 from art.project import ROOT, label_font, rel, setup_console  # noqa: E402
 
@@ -114,8 +115,7 @@ def cmd_render(args) -> int:
     if args.trait:
         img = with_trait(img, args.trait)
     out = args.out or os.path.join(OUT_DIR, f"{name}_variant.png")
-    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-    img.save(out)
+    provenance.save_png(img, out, "variants", {"argv": sys.argv[1:]})
     print(f"書き出し: {rel(os.path.abspath(out))}")
     return 0
 

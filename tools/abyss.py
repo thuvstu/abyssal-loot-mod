@@ -115,8 +115,8 @@ def main(argv: list[str]) -> int:
         ap.add_argument("--out")
         a = ap.parse_args(rest)
         out = a.out or os.path.join(ROOT, "build", "texfx", os.path.basename(a.png))
-        os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-        texfx.apply(Image.open(a.png), a.fx).save(out)
+        from art import provenance
+        provenance.save_png(texfx.apply(Image.open(a.png), a.fx), out, "texfx", {"src": a.png, "fx": a.fx})
         print(f"書き出し: {out}")
         return 0
     if cmd == "studio":

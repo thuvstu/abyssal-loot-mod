@@ -1,0 +1,2 @@
+# 動作確認済みの版 (python 3.13.9)。入れ直すとき: pip install -r tools/requirements.lock -e tools
+pillow==13.0.0

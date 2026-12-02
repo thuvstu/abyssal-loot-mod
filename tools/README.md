@@ -143,3 +143,10 @@ python tools/abyss.py verify recipes lang           # 指定チェックだけ
 | 着用防具 (全 17 セット) | `art/geo_armor.py` (`gen --kind armor3d`)。兜の型 (竜・番兵・王冠) と地模様で飾りが変わる | `AbyssArmorRenderer` |
 | 変形する武器 (追加 6 種) | `art/geo_transform.py`。待機アニメ + 奥義で再生する変形アニメ | `TransformWeaponItem` |
 | エンドコンテンツ武器 | `art/geo_weapons.py` | `EndgameGeoRenderer` |
+
+## 版の管理と来歴
+
+- セットアップ: `pip install -r tools/requirements.lock -e tools` (`import art` がどこからでも通る)
+- 版は `tools/art/__init__.py` の `__version__`。見た目が変わる変更をしたら上げて [CHANGELOG.md](CHANGELOG.md) に書き、`tools-vX.Y.Z` のタグを打つ
+- スタジオ・matgen・weapongen・variants・texfx で保存した PNG には来歴 (生成器・パラメータ・版・git コミット) が入る。
+  横の `.json` か `art.provenance.read("x.png")` で読める。MOD のリソース (`abyss.py gen`) には入れない

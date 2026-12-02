@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from PIL import Image  # noqa: E402
 
+from art import provenance  # noqa: E402
 from art import anim2d, decorate, palettes, extrude, hd_weapons, matgen, mobgen, staffgen, structgen, swordgen, texfx, variants  # noqa: E402
 from art.project import ROOT, rel, setup_console  # noqa: E402
 
@@ -344,9 +345,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             tool = q.pop("tool")
             img = render(tool, q)
-            os.makedirs(OUT, exist_ok=True)
             name = f"{tool}_{time.strftime('%Y%m%d_%H%M%S')}.png"
-            img.save(os.path.join(OUT, name))
+            provenance.save_png(img, os.path.join(OUT, name), f"studio/{tool}", dict(q))
             msg = {"message": f"保存: {rel(os.path.join(OUT, name))}"}
         except Exception as e:
             msg = {"message": f"保存できなかった: {e}"}

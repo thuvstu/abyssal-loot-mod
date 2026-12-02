@@ -19,13 +19,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from PIL import Image, ImageDraw  # noqa: E402
 
+from art import provenance  # noqa: E402
 from art import staffgen, swordgen  # noqa: E402
 from art.project import ROOT, label_font, rel, setup_console  # noqa: E402
 
 
 def _save(img, path):
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    img.save(path)
+    provenance.save_png(img, path, "weapongen", {"argv": sys.argv[1:]})
     print(f"書き出し: {rel(os.path.abspath(path))}")
 
 

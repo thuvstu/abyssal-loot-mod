@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from PIL import Image, ImageDraw  # noqa: E402
 
+from art import provenance  # noqa: E402
 from art import content, matgen  # noqa: E402
 from art.project import ROOT, label_font, rel, setup_console  # noqa: E402
 
@@ -25,8 +26,7 @@ OUT_DIR = os.path.join(ROOT, "build", "matgen")
 
 
 def _save(img: Image.Image, path: str) -> None:
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    img.save(path)
+    provenance.save_png(img, path, "matgen", {"argv": sys.argv[1:]})
     print(f"書き出し: {rel(os.path.abspath(path))}")
 
 

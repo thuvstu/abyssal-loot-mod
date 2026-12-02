@@ -7,3 +7,5 @@
 - icons.py     : 2D アイコン (消耗品・欠片など)
 - entities.py  : 深淵MOB のテクスチャ
 """
+
+__version__ = "0.1.0"  # 変更したら上げて CHANGELOG.md に書く
