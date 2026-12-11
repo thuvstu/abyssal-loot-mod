@@ -59,6 +59,11 @@ public final class DamageNumbers {
 
     private static final List<Active> ACTIVE = new ArrayList<>();
 
+    /** サーバー停止時に呼ぶ (同じ JVM で次のワールドへ状態を持ち越さない) */
+    static void reset() {
+        ACTIVE.clear();
+    }
+
     /**
      * 与ダメージを表示する.
      *

@@ -50,6 +50,12 @@ public final class RunManager {
     public static final Map<Monster, ServerBossEvent> BOSS_BARS =
             Collections.synchronizedMap(new IdentityHashMap<>());
 
+    /**
+     * チャンクごとアンロードされたボスのバー (UUID -> バー)。
+     * 再ロードで別インスタンスになるので、EntityJoinLevelEvent で BOSS_BARS へ付け替える。
+     */
+    static final Map<UUID, ServerBossEvent> PARKED_BOSS_BARS = new ConcurrentHashMap<>();
+
     /** 悪夢化: 無限深淵のこの層以降のエリートが悪夢になる (精鋭の先の段階) */
     public static final int NIGHTMARE_MIN_FLOOR = 30;
     /** 悪夢化の確率 (エリートのうち 50%) */
@@ -1239,6 +1245,19 @@ public final class RunManager {
         BOON_CACHE.remove(player.getUUID());
         MISSING_CHECKS.remove(player.getUUID());
         StatCalc.invalidateCaches(player);
+    }
+
+    /** サーバー停止時に呼ぶ (前のワールドの Monster やキャッシュを次のワールドへ持ち越さない) */
+    static void reset() {
+        synchronized (BOSS_BARS) {
+            BOSS_BARS.values().forEach(ServerBossEvent::removeAllPlayers);
+            BOSS_BARS.clear();
+        }
+        PARKED_BOSS_BARS.values().forEach(ServerBossEvent::removeAllPlayers);
+        PARKED_BOSS_BARS.clear();
+        BOON_CACHE.clear();
+        MISSING_CHECKS.clear();
+        ARMOR_SIG.clear();
     }
 
     private static String armorSig(ServerPlayer player) {

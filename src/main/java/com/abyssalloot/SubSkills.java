@@ -202,6 +202,14 @@ public final class SubSkills {
     private static final Map<UUID, Vec3> WELLS = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> WELL_UNTIL = new ConcurrentHashMap<>();
 
+    /** サーバー停止時に呼ぶ (同じ JVM で次のワールドへ状態を持ち越さない) */
+    static void reset() {
+        MINES.clear();
+        MINE_UNTIL.clear();
+        WELLS.clear();
+        WELL_UNTIL.clear();
+    }
+
     private static boolean gravityWell(ServerPlayer player, ServerLevel level) {
         Vec3 at = player.position().add(player.getLookAngle().scale(8));
         WELLS.put(player.getUUID(), at);

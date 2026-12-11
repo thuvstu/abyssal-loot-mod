@@ -44,6 +44,11 @@ public final class TransferGate {
     /** 門の中にいた時間 (tick) */
     private static final Map<UUID, Integer> CHARGE = new HashMap<>();
 
+    /** サーバー停止時に呼ぶ (同じ JVM で次のワールドへ状態を持ち越さない) */
+    static void reset() {
+        CHARGE.clear();
+    }
+
     /** 門を開く (層クリア時・プレイヤーの近くに設置)。設置できたら true */
     public static boolean open(ServerPlayer player, ServerLevel level) {
         close(player);

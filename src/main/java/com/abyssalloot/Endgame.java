@@ -49,6 +49,11 @@ public final class Endgame {
 
     private static final Map<UUID, Buffs> BUFFS = new HashMap<>();
 
+    /** サーバー停止時に呼ぶ (同じ JVM で次のワールドへ状態を持ち越さない) */
+    static void reset() {
+        BUFFS.clear();
+    }
+
     private static Buffs buffs(ServerPlayer player) {
         return BUFFS.computeIfAbsent(player.getUUID(), k -> new Buffs());
     }

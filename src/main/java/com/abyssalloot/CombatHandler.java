@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
@@ -21,11 +22,13 @@ import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.entity.player.ItemFishedEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
@@ -298,12 +301,52 @@ public final class CombatHandler {
                 SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, vol, 1.6f - ratio);
     }
 
+    private static boolean unloadedWithChunk(Monster boss) {
+        var reason = boss.getRemovalReason();
+        return reason == Entity.RemovalReason.UNLOADED_TO_CHUNK
+                || reason == Entity.RemovalReason.UNLOADED_WITH_PLAYER;
+    }
+
+    /** アンロードで預けたボスが再ロードされたら、新しいインスタンスにバーを付け替える */
+    @SubscribeEvent
+    public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide()) return;
+        if (!(event.getEntity() instanceof Monster boss)) return;
+        var bar = RunManager.PARKED_BOSS_BARS.remove(boss.getUUID());
+        if (bar != null) RunManager.BOSS_BARS.put(boss, bar);
+    }
+
+    /** サーバー停止時に static 状態を全部リセットする (シングルプレイで別ワールドへ入り直しても持ち越さない) */
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        tickCounter = 0;
+        LAST_HUD_TICK.clear();
+        DelayRunner.reset();
+        DamageNumbers.reset();
+        KillHandler.reset();
+        RunManager.reset();
+        StatCalc.reset();
+        SubSkills.reset();
+        EnemyAI.reset();
+        ArenaGuard.reset();
+        Endgame.reset();
+        Nocturne.reset();
+        TransferGate.reset();
+        ToolAbilities.reset();
+    }
+
     /** ボスバー進捗 + 真ボス/終焉の座の弾幕 + 倒れたボスの掃除 */
     private static void tickBossBars(MinecraftServer server) {
         var dead = new ArrayList<Monster>();
         synchronized (RunManager.BOSS_BARS) {
             for (var e : RunManager.BOSS_BARS.entrySet()) {
                 var boss = e.getKey();
+                if (unloadedWithChunk(boss)) {
+                    // 倒れたのではなくチャンクごと落ちただけ: バーを預けて再ロードを待つ
+                    RunManager.PARKED_BOSS_BARS.put(boss.getUUID(), e.getValue());
+                    dead.add(boss);
+                    continue;
+                }
                 if (!boss.isAlive() || boss.isRemoved()) {
                     dead.add(boss);
                     continue;
@@ -317,7 +360,7 @@ public final class CombatHandler {
         }
         for (var boss : dead) {
             var bar = RunManager.BOSS_BARS.remove(boss);
-            if (bar != null) {
+            if (bar != null && !unloadedWithChunk(boss)) {
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) bar.removePlayer(p);
             }
         }

@@ -36,6 +36,11 @@ public final class ToolAbilities {
 
     /** 範囲で壊している最中のプレイヤー (自分の破壊イベントで再帰しないように) */
     private static final Set<UUID> BUSY = new HashSet<>();
+
+    /** サーバー停止時に呼ぶ (同じ JVM で次のワールドへ状態を持ち越さない) */
+    static void reset() {
+        BUSY.clear();
+    }
     private static final int MAX_LOGS = 96;
 
     @SubscribeEvent

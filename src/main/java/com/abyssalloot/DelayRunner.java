@@ -14,6 +14,12 @@ public final class DelayRunner {
 
     private static int current = 0;
 
+    /** サーバー停止時に呼ぶ (同じ JVM で次のワールドへ状態を持ち越さない) */
+    static void reset() {
+        PENDING.clear();
+        current = 0;
+    }
+
     /** ticks 後に task を実行する (サーバtick基準) */
     public static void after(int ticks, Runnable task) {
         PENDING.add(new DelayTask(current + Math.max(0, ticks), task));

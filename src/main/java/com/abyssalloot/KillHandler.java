@@ -26,6 +26,11 @@ public final class KillHandler {
     private static final java.util.Map<java.util.UUID, Long> LAST_KILL_TICK =
             new java.util.HashMap<>();
 
+    /** サーバー停止時に呼ぶ (同じ JVM で次のワールドへ状態を持ち越さない) */
+    static void reset() {
+        LAST_KILL_TICK.clear();
+    }
+
     /** 撃破時刻を記録する (コンボ減衰用) */
     static void markKillTick(ServerPlayer player, int tick) {
         LAST_KILL_TICK.put(player.getUUID(), (long) tick);

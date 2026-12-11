@@ -81,6 +81,12 @@ public final class Nocturne {
     private static final Map<UUID, Input> INPUT = new HashMap<>();
     private static final Map<UUID, Long> LAST_FOLLOW = new HashMap<>();
 
+    /** サーバー停止時に呼ぶ (同じ JVM で次のワールドへ状態を持ち越さない) */
+    static void reset() {
+        INPUT.clear();
+        LAST_FOLLOW.clear();
+    }
+
     /* ================================================================ 小道具 */
 
     public static boolean isNocturne(ItemStack stack) {

@@ -329,6 +329,16 @@ public final class EnemyAI {
     /** 射撃 AI の横移動方向 (±1。MOBごとに固定, 時々折り返す) */
     private static final Map<UUID, Integer> SHOOT_DIR = new HashMap<>();
 
+    /** サーバー停止時に呼ぶ (同じ JVM で次のワールドへ状態を持ち越さない) */
+    static void reset() {
+        NEXT_SUMMON.clear();
+        NEXT_CHARGE.clear();
+        NEXT_TELE.clear();
+        ORBIT_ANG.clear();
+        NEXT_FAN.clear();
+        SHOOT_DIR.clear();
+    }
+
     /** 射撃: 中距離を保ちつつ横にジグザグ移動 (発射はバニラAI). 直立不動で撃たれるのを防ぐ */
     private static void tickShooter(ServerLevel level, Mob m, int now) {
         ServerPlayer target = nearestPlayer(level, m);

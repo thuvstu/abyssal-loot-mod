@@ -451,6 +451,12 @@ public final class StatCalc {
 
     private static final Map<UUID, EchoCache> ECHO_CACHE = new HashMap<>();
 
+    /** サーバー停止時に呼ぶ (同じ JVM で次のワールドへ状態を持ち越さない) */
+    static void reset() {
+        EXTRA_CACHE.clear();
+        ECHO_CACHE.clear();
+    }
+
     /** 装備中防具セットのボーナス (2部位・4部位)。setId -> 部位数で判定 */
     public static double armorSetBonus(ServerPlayer player, String key) {
         var count = new HashMap<String, Integer>();

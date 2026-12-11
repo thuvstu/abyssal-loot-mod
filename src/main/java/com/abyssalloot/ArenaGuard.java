@@ -59,6 +59,11 @@ public final class ArenaGuard {
 
     private static final Map<UUID, Snapshot> SNAPSHOTS = new ConcurrentHashMap<>();
 
+    /** サーバー停止時に呼ぶ (同じ JVM で次のワールドへ状態を持ち越さない) */
+    static void reset() {
+        SNAPSHOTS.clear();
+    }
+
     static boolean inCylinder(BlockPos center, BlockPos p, int pad) {
         int dx = p.getX() - center.getX(), dz = p.getZ() - center.getZ(), dy = p.getY() - center.getY();
         int r = ArenaManager.ARENA_R + pad;
