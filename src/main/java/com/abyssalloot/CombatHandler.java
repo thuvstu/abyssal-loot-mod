@@ -82,6 +82,12 @@ public final class CombatHandler {
         player.sendSystemMessage(Component.literal("§c敗北…深淵の加護で生還し、アリーナから追い出された (装備・欠片は保持)"));
     }
 
+    /** ボス戦の途中で抜けて戻ったとき、ボスバーを出し直す */
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) RunManager.onLogin(player);
+    }
+
     /** ログアウトでHUD間引き・撃破時刻・防具署名のキャッシュを掃除 (UUID再利用の誤爆防止) */
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
@@ -252,6 +258,7 @@ public final class CombatHandler {
             if (tickCounter % 20 == 0) {
                 tickAbilityBoons(player);
                 RunManager.tickRunEffects(player);
+                RunManager.syncShrineHaste(player);
                 // 予定モブ数と実体数のズレを補正し、取りこぼしで門が開かない状態を解消する
                 RunManager.tickWaveProgress(player);
                 // 低HPの鼓動 (残量30%未満で毎秒)
@@ -307,13 +314,22 @@ public final class CombatHandler {
                 || reason == Entity.RemovalReason.UNLOADED_WITH_PLAYER;
     }
 
-    /** アンロードで預けたボスが再ロードされたら、新しいインスタンスにバーを付け替える */
+    /** ディスクから戻った一時物の片付けと、アンロードで預けたボスへのバーの付け替え */
     @SubscribeEvent
     public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide()) return;
-        if (!(event.getEntity() instanceof Monster boss)) return;
-        var bar = RunManager.PARKED_BOSS_BARS.remove(boss.getUUID());
-        if (bar != null) RunManager.BOSS_BARS.put(boss, bar);
+        var entity = event.getEntity();
+        if (event.loadedFromDisk()) {
+            // 遅延タスクで片付けるはずだった一時物が、アンロードや停止をまたいで保存されていたら片付ける
+            if (entity.getTags().contains(SubSkills.DECOY_TAG)) {
+                event.setCanceled(true);
+                return;
+            }
+            if (entity instanceof net.minecraft.world.entity.Mob mob && mob.removeTag(Nocturne.FROZEN_TAG)) {
+                mob.setNoAi(false);
+            }
+        }
+        if (entity instanceof Monster boss) RunManager.reattachBossBar(boss);
     }
 
     /** サーバー停止時に static 状態を全部リセットする (シングルプレイで別ワールドへ入り直しても持ち越さない) */

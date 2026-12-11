@@ -355,19 +355,33 @@ public final class RunManager {
         if ("haste".equals(fate)) {
             // 移動+30% ≒ SPEED II。攻速+40%は属性に直接載せ、終了時に戻す
             player.addEffect(new MobEffectInstance(MobEffects.SPEED, ticks, 1, false, false));
-            var atkSpd = player.getAttribute(Attributes.ATTACK_SPEED);
-            if (atkSpd != null) {
-                atkSpd.setBaseValue(atkSpd.getBaseValue() * 1.4);
-                DelayRunner.after(ticks, () -> {
-                    var a2 = player.getAttribute(Attributes.ATTACK_SPEED);
-                    if (player.isAlive() && a2 != null) a2.setBaseValue(a2.getBaseValue() / 1.4);
-                });
-            }
+            syncShrineHaste(player);
         }
         if ("armor".equals(fate)) {
             // 回避不可: CTを満たす
             player.setData(ModAttachments.DASH_CD.get(),
                     Math.max(player.getData(ModAttachments.DASH_CD.get()), ticks / 20f));
+        }
+    }
+
+    private static final net.minecraft.resources.Identifier SHRINE_HASTE_ID =
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(AbyssalLootMod.MODID, "shrine_haste");
+
+    /**
+     * 祭壇「haste」の攻速+40% を、効果中だけ一時修飾子として付ける (毎秒呼ぶ)。
+     * 基礎値を書き換えないので、死亡・ログアウト・サーバー停止をまたいでも倍率が残らず、重ね掛けもされない。
+     */
+    static void syncShrineHaste(ServerPlayer player) {
+        var atkSpd = player.getAttribute(Attributes.ATTACK_SPEED);
+        if (atkSpd == null) return;
+        boolean want = "haste".equals(activeShrine(player));
+        boolean has = atkSpd.hasModifier(SHRINE_HASTE_ID);
+        if (want && !has) {
+            atkSpd.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                    SHRINE_HASTE_ID, 0.4,
+                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        } else if (!want && has) {
+            atkSpd.removeModifier(SHRINE_HASTE_ID);
         }
     }
 
@@ -1245,6 +1259,33 @@ public final class RunManager {
         BOON_CACHE.remove(player.getUUID());
         MISSING_CHECKS.remove(player.getUUID());
         StatCalc.invalidateCaches(player);
+        // バーに古い ServerPlayer を握らせたままにしない (再ログインは新しいインスタンスになる)
+        synchronized (BOSS_BARS) {
+            BOSS_BARS.values().forEach(bar -> bar.removePlayer(player));
+        }
+        PARKED_BOSS_BARS.values().forEach(bar -> bar.removePlayer(player));
+    }
+
+    /** ログインで、自分のウェーブのボスのバーを出し直す (ボス戦の途中で抜けて戻った場合) */
+    static void onLogin(ServerPlayer player) {
+        synchronized (BOSS_BARS) {
+            for (var e : BOSS_BARS.entrySet()) {
+                if (player.getUUID().equals(Enemies.waveOwner(e.getKey()))) e.getValue().addPlayer(player);
+            }
+        }
+    }
+
+    /** チャンクの再ロードで戻ったボスにバーを付け替え、持ち主がいればバーを見せる */
+    static void reattachBossBar(Monster boss) {
+        var bar = PARKED_BOSS_BARS.remove(boss.getUUID());
+        if (bar == null) return;
+        BOSS_BARS.put(boss, bar);
+        UUID owner = Enemies.waveOwner(boss);
+        var server = boss.level().getServer();
+        if (owner != null && server != null) {
+            ServerPlayer p = server.getPlayerList().getPlayer(owner);
+            if (p != null) bar.addPlayer(p);
+        }
     }
 
     /** サーバー停止時に呼ぶ (前のワールドの Monster やキャッシュを次のワールドへ持ち越さない) */

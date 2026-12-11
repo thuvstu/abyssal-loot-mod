@@ -54,6 +54,7 @@ public final class ToolAbilities {
             Direction face = facing(player);
             BUSY.add(player.getUUID());
             try {
+                area:
                 for (int a = -1; a <= 1; a++) {
                     for (int b = -1; b <= 1; b++) {
                         if (a == 0 && b == 0) continue;
@@ -65,8 +66,9 @@ public final class ToolAbilities {
                         BlockState s = level.getBlockState(p);
                         if (s.is(BlockTags.MINEABLE_WITH_PICKAXE) && s.getDestroySpeed(level, p) >= 0
                                 && s.getDestroySpeed(level, p) <= state.getDestroySpeed(level, event.getPos()) + 3) {
-                            if (!player.gameMode.destroyBlock(p)) break;
-                            if (held.isEmpty()) break;
+                            // 保護などで壊せないブロックは飛ばし、道具が壊れたら止める
+                            player.gameMode.destroyBlock(p);
+                            if (held.isEmpty()) break area;
                         }
                     }
                 }
@@ -89,8 +91,10 @@ public final class ToolAbilities {
                             for (int dz = -1; dz <= 1; dz++) {
                                 BlockPos n = cur.offset(dx, dy, dz);
                                 if (!seen.add(n) || !level.getBlockState(n).is(log)) continue;
+                                // 壊せなかった丸太の先には広げない (保護された木を伝って切り進まない)
+                                if (!player.gameMode.destroyBlock(n)) continue;
                                 queue.add(n);
-                                if (!player.gameMode.destroyBlock(n) || held.isEmpty()) return;
+                                if (held.isEmpty()) return;
                                 cut++;
                             }
                         }

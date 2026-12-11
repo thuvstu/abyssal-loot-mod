@@ -78,6 +78,9 @@ public final class Nocturne {
         final List<String> log = new ArrayList<>();
     }
 
+    /** ⑪ 凍れる小節で AI を止めた敵の印 */
+    static final String FROZEN_TAG = "abyss_noct_frozen";
+
     private static final Map<UUID, Input> INPUT = new HashMap<>();
     private static final Map<UUID, Long> LAST_FOLLOW = new HashMap<>();
 
@@ -729,7 +732,10 @@ public final class Nocturne {
         t.teleportTo(dest.x, t.getY(), dest.z);
         if (t instanceof Mob mob && !mob.isNoAi()) {
             mob.setNoAi(true);
+            // 解除前にチャンクごと保存されても、読み込み時に CombatHandler が AI を戻せるよう印を付ける
+            mob.addTag(FROZEN_TAG);
             DelayRunner.after(220, () -> {
+                mob.removeTag(FROZEN_TAG);
                 if (mob.isAlive()) mob.setNoAi(false);
             });
         }
