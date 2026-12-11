@@ -325,7 +325,11 @@ public final class Nocturne {
             finish(player, in, false, "§7時間切れ — 旋律は夜に溶けた");
             return;
         }
-        player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 2, false, false, true));
+        // 毎tick付け直すと効果更新パケットが毎tick飛ぶため、切れかけたときだけ延長する
+        var slow = player.getEffect(MobEffects.SLOWNESS);
+        if (slow == null || slow.getAmplifier() != 2 || slow.getDuration() <= 5) {
+            player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 2, false, false, true));
+        }
         boolean sneak = player.isShiftKeyDown();
         if (sneak && !in.wasSneaking && in.revealed <= in.pos && in.revealed < in.seq.length) {
             in.revealed = in.pos + 1;

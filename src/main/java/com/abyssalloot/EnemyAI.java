@@ -262,6 +262,8 @@ public final class EnemyAI {
     public static void tickGuards(MinecraftServer server, int now) {
         // 2tickごとに2tick分まとめて回頭 (秒間の回頭量は同一)。毎tickの entity scan を半減
         if (now % 2 != 0) return;
+        // 複数人が近くにいると同じMOBを二重に回頭させてしまうため、処理済みを記録する
+        Set<UUID> turned = new HashSet<>();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (!(p.level() instanceof ServerLevel level)) continue;
             var heavies = level.getEntitiesOfClass(Mob.class,
@@ -272,6 +274,7 @@ public final class EnemyAI {
                                     || e.getTags().contains(Enemies.WARDEN_TAG)
                                     || RunManager.BOSS_BARS.containsKey(e)));
             for (Mob g : heavies) {
+                if (!turned.add(g.getUUID())) continue;
                 double rate = 2 * (g.getTags().contains(Enemies.GUARD_TAG)
                         ? GUARD_TURN_PER_TICK : HEAVY_TURN_PER_TICK);
                 ServerPlayer t = nearestPlayer(level, g);
