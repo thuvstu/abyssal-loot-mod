@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "abyssal_loot",
+  "ingredients": [
+    "abyssalloot:abyss_bone_charm"
+  ],
+  "result": {
+    "id": "minecraft:bone_meal",
+    "count": 6
+  }
+}

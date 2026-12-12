@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "abyssal_loot",
+  "ingredients": [
+    "minecraft:lantern",
+    "minecraft:rabbit_foot",
+    "abyssalloot:abyss_star_seed"
+  ],
+  "result": {
+    "id": "abyssalloot:abyss_lucky_lantern",
+    "count": 1
+  }
+}

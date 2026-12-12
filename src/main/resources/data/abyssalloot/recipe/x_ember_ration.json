@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "abyssal_loot",
+  "ingredients": [
+    "minecraft:cooked_porkchop",
+    "minecraft:magma_cream",
+    "abyssalloot:abyss_ember"
+  ],
+  "result": {
+    "id": "abyssalloot:abyss_ember_ration",
+    "count": 1
+  }
+}

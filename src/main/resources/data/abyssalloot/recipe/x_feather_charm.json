@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "abyssal_loot",
+  "ingredients": [
+    "minecraft:feather",
+    "minecraft:phantom_membrane",
+    "minecraft:string",
+    "abyssalloot:abyss_mist_wisp"
+  ],
+  "result": {
+    "id": "abyssalloot:abyss_feather_charm",
+    "count": 1
+  }
+}

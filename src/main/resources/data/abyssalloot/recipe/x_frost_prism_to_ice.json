@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "abyssal_loot",
+  "ingredients": [
+    "abyssalloot:abyss_frost_prism"
+  ],
+  "result": {
+    "id": "minecraft:blue_ice",
+    "count": 2
+  }
+}

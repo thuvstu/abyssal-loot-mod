@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "abyssal_loot",
+  "ingredients": [
+    "abyssalloot:abyss_night_pearl"
+  ],
+  "result": {
+    "id": "minecraft:ender_pearl",
+    "count": 2
+  }
+}

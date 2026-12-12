@@ -1461,6 +1461,109 @@
       "accent": "d9a441",
       "style": "ancient",
       "fx": "iridescent:strength=0.25|glow:color=7ffff0,radius=1,strength=0.35"
+    },
+    {
+      "id": "abyss_camp_stew",
+      "name": "深淵の野営鍋",
+      "en": "Abyssal Camp Stew",
+      "kind": "mix:heal=40;fx=regeneration,30,0;fx=resistance,60,0",
+      "icon": "mask:bowl",
+      "color": "9a5a3a",
+      "rarity": "uncommon",
+      "recipe": [
+        "minecraft:bowl",
+        "minecraft:cooked_beef",
+        "minecraft:carrot",
+        "minecraft:brown_mushroom",
+        "abyssalloot:abyss_bone_charm"
+      ]
+    },
+    {
+      "id": "abyss_miner_tonic",
+      "name": "坑夫の深淵薬",
+      "en": "Miner's Abyss Tonic",
+      "kind": "mix:fx=haste,300,1;fx=night_vision,300,0",
+      "icon": "flask",
+      "color": "e0b040",
+      "rarity": "uncommon",
+      "recipe": [
+        "minecraft:glass_bottle",
+        "minecraft:glowstone_dust",
+        "minecraft:redstone",
+        "abyssalloot:abyss_gold_vein"
+      ]
+    },
+    {
+      "id": "abyss_traveler_bread",
+      "name": "旅人の深淵パン",
+      "en": "Traveler's Abyss Bread",
+      "kind": "mix:heal=25;fx=speed,180,0",
+      "icon": "mask:bread",
+      "color": "c89850",
+      "rarity": "common",
+      "recipe": [
+        "minecraft:bread",
+        "minecraft:honey_bottle",
+        "abyssalloot:abyss_ash_powder"
+      ]
+    },
+    {
+      "id": "abyss_diver_draught",
+      "name": "潜り手の深淵水",
+      "en": "Diver's Abyss Draught",
+      "kind": "mix:fx=water_breathing,300,0;fx=night_vision,300,0",
+      "icon": "vial",
+      "color": "3a8ad0",
+      "rarity": "uncommon",
+      "recipe": [
+        "minecraft:glass_bottle",
+        "minecraft:kelp",
+        "minecraft:prismarine_crystals",
+        "abyssalloot:abyss_teardrop"
+      ]
+    },
+    {
+      "id": "abyss_feather_charm",
+      "name": "羽落ちの護符",
+      "en": "Featherfall Charm",
+      "kind": "mix:fx=slow_falling,120,0;fx=jump_boost,120,1",
+      "icon": "mat:amulet",
+      "color": "d8e4f0",
+      "rarity": "uncommon",
+      "recipe": [
+        "minecraft:feather",
+        "minecraft:phantom_membrane",
+        "minecraft:string",
+        "abyssalloot:abyss_mist_wisp"
+      ]
+    },
+    {
+      "id": "abyss_ember_ration",
+      "name": "焔の携行食",
+      "en": "Ember Ration",
+      "kind": "mix:heal=30;fx=fire_resistance,300,0;fx=strength,60,0",
+      "icon": "mask:skewer",
+      "color": "d0502a",
+      "rarity": "uncommon",
+      "recipe": [
+        "minecraft:cooked_porkchop",
+        "minecraft:magma_cream",
+        "abyssalloot:abyss_ember"
+      ]
+    },
+    {
+      "id": "abyss_lucky_lantern",
+      "name": "幸運の灯籠",
+      "en": "Lantern of Fortune",
+      "kind": "mix:fx=luck,600,1;fx=night_vision,600,0",
+      "icon": "mat:lantern",
+      "color": "f0c860",
+      "rarity": "rare",
+      "recipe": [
+        "minecraft:lantern",
+        "minecraft:rabbit_foot",
+        "abyssalloot:abyss_star_seed"
+      ]
     }
   ],
   "extra_recipes": [
@@ -1625,6 +1728,71 @@
         "abyssalloot:abyss_cinder_coin"
       ],
       "result": "abyssalloot:soul_shard",
+      "count": 1
+    },
+    {
+      "name": "gold_vein_to_gold",
+      "ingredients": [
+        "abyssalloot:abyss_gold_vein"
+      ],
+      "result": "minecraft:gold_ingot",
+      "count": 3
+    },
+    {
+      "name": "iron_rose_to_iron",
+      "ingredients": [
+        "abyssalloot:abyss_iron_rose"
+      ],
+      "result": "minecraft:iron_ingot",
+      "count": 4
+    },
+    {
+      "name": "night_pearl_to_ender",
+      "ingredients": [
+        "abyssalloot:abyss_night_pearl"
+      ],
+      "result": "minecraft:ender_pearl",
+      "count": 2
+    },
+    {
+      "name": "lava_pearl_to_blaze",
+      "ingredients": [
+        "abyssalloot:abyss_lava_pearl"
+      ],
+      "result": "minecraft:blaze_rod",
+      "count": 2
+    },
+    {
+      "name": "bone_charm_to_meal",
+      "ingredients": [
+        "abyssalloot:abyss_bone_charm"
+      ],
+      "result": "minecraft:bone_meal",
+      "count": 6
+    },
+    {
+      "name": "frost_prism_to_ice",
+      "ingredients": [
+        "abyssalloot:abyss_frost_prism"
+      ],
+      "result": "minecraft:blue_ice",
+      "count": 2
+    },
+    {
+      "name": "thunder_thread_to_string",
+      "ingredients": [
+        "abyssalloot:abyss_thunder_thread"
+      ],
+      "result": "minecraft:string",
+      "count": 8
+    },
+    {
+      "name": "teardrop_to_tear",
+      "ingredients": [
+        "abyssalloot:abyss_teardrop",
+        "minecraft:glass_bottle"
+      ],
+      "result": "minecraft:ghast_tear",
       "count": 1
     }
   ]

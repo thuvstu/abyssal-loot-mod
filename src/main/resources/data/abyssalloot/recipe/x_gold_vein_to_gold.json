@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "abyssal_loot",
+  "ingredients": [
+    "abyssalloot:abyss_gold_vein"
+  ],
+  "result": {
+    "id": "minecraft:gold_ingot",
+    "count": 3
+  }
+}

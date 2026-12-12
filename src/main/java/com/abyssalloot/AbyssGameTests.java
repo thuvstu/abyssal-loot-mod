@@ -56,7 +56,8 @@ public final class AbyssGameTests {
             new Spec("vault_overflow_and_stash", AbyssGameTests::vaultOverflowAndStash, 20),
             new Spec("gacha_pull_and_pity", AbyssGameTests::gachaPullAndPity, 20),
             new Spec("workshop_exact_stats", AbyssGameTests::workshopExactStats, 20),
-            new Spec("excavator_and_lumber_axe", AbyssGameTests::excavatorAndLumberAxe, 20));
+            new Spec("excavator_and_lumber_axe", AbyssGameTests::excavatorAndLumberAxe, 20),
+            new Spec("worldgen_structures_loaded", AbyssGameTests::worldgenStructuresLoaded, 20));
 
     public static void register(IEventBus modBus) {
         for (Spec s : SPECS) {
@@ -110,6 +111,44 @@ public final class AbyssGameTests {
                 });
         if (!missing.isEmpty()) {
             throw h.assertionException("読み込みに失敗したレシピ (%s 件): %s", missing.size(), missing);
+        }
+        h.succeed();
+    }
+
+    /**
+     * 自然生成の構造物 (tools/art/worldgen.py) がワールド生成レジストリに載り、
+     * 置いた祠の宝箱が深淵の戦利品表を持つ (ブロックエンティティの NBT が生きている)
+     */
+    private static void worldgenStructuresLoaded(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var access = server.registryAccess();
+        for (String sid : List.of("abyss_shrine", "abyss_watchtower", "abyss_crypt")) {
+            if (access.lookupOrThrow(Registries.STRUCTURE).get(ResourceKey.create(Registries.STRUCTURE, id(sid))).isEmpty()) {
+                throw h.assertionException("構造物が登録されていない: %s", sid);
+            }
+            if (access.lookupOrThrow(Registries.STRUCTURE_SET).get(ResourceKey.create(Registries.STRUCTURE_SET, id(sid))).isEmpty()) {
+                throw h.assertionException("構造物の出現設定が登録されていない: %s", sid);
+            }
+            if (h.getLevel().getStructureManager().get(id(sid)).isEmpty()) {
+                throw h.assertionException("構造物の .nbt を読めない: %s", sid);
+            }
+        }
+        for (String table : List.of("abyss_shrine", "abyss_watchtower", "abyss_watchtower_supply", "abyss_crypt")) {
+            var key = ResourceKey.create(Registries.LOOT_TABLE, id("chests/" + table));
+            if (server.reloadableRegistries().getLootTable(key) == net.minecraft.world.level.storage.loot.LootTable.EMPTY) {
+                throw h.assertionException("戦利品表が読み込まれていない: %s", table);
+            }
+        }
+        var template = h.getLevel().getStructureManager().get(id("abyss_shrine")).orElseThrow();
+        var origin = h.absolutePos(new net.minecraft.core.BlockPos(0, 1, 0));
+        template.placeInWorld(h.getLevel(), origin, origin,
+                new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(),
+                h.getLevel().getRandom(), 2);
+        var be = h.getLevel().getBlockEntity(origin.offset(5, 3, 5));
+        if (!(be instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity chest)
+                || chest.getLootTable() == null
+                || !chest.getLootTable().identifier().equals(id("chests/abyss_shrine"))) {
+            throw h.assertionException("祠の宝箱に戦利品表が付いていない: %s", be);
         }
         h.succeed();
     }
@@ -367,7 +406,7 @@ public final class AbyssGameTests {
         }
         check(h, missing.isEmpty(), "登録されていないアイテム: %s", missing);
         int total = ModItems.CONTENT_ITEMS.size() + Content.ARMOR_SETS.size() * 4;
-        check(h, total == 146, "追加アイテムが %s 件 (期待: 146)", total);
+        check(h, total == 153, "追加アイテムが %s 件 (期待: 153)", total);
         h.succeed();
     }
 

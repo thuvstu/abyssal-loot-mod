@@ -47,6 +47,7 @@ python tools/abyss.py verify recipes lang           # 指定チェックだけ
 - `art/items.py` — display 変換 (握り位置の自動計算)
 - `art/matgen.py` + `art/matgen_shapes.json` — 素材ジェネレータ (MCAssetGen の素材テクスチャ生成器を移植・改良)。
   形を述語で書くと距離場で輪郭・光・影が付き、パレットと質感 (金属・宝石・古代・魔法・有機) で塗る
+- `art/worldgen.py` — 自然生成の構造物 (深淵の祠・見張り塔・地下聖堂)。組み立て・出現バイオームと間隔・宝箱の戦利品表をここで書き、`abyss.py data` が `.nbt` とワールド生成 JSON を出す
 - `art/variants.py` — アイコンのバリエーション (MCAssetGen texcraft の evolution を移植・改良)。
   武器の鍛造レベルで育つアイコン・特性の気配と粒子、CLI 用の属性/素材違い・形態・状態
 

@@ -65,13 +65,18 @@ class Structure:
             raise ValueError(f"大きさは 1..128 ({sx}, {sy}, {sz})")
         self.size = (sx, sy, sz)
         self.cells: dict[tuple[int, int, int], Block] = {}  # 無い位置 = 構造物ボイド (置き換えない)
+        # ブロックエンティティの NBT (宝箱の LootTable・スポナーの SpawnData など)。値は str/int/dict
+        self.bents: dict[tuple[int, int, int], dict] = {}
 
     def inside(self, x, y, z):
         sx, sy, sz = self.size
         return 0 <= x < sx and 0 <= y < sy and 0 <= z < sz
 
-    def set(self, x, y, z, b):
+    def set(self, x, y, z, b, nbt: dict | None = None):
         if self.inside(x, y, z):
+            self.bents.pop((x, y, z), None)
+            if nbt is not None and b is not None:
+                self.bents[(x, y, z)] = nbt
             if b is None:
                 self.cells.pop((x, y, z), None)
             else:
@@ -150,7 +155,7 @@ class Structure:
     def transform(self, kind: str):
         """rotY (上から見て時計回り 90°) / flipX / flipZ。blockstate も MC の規則で書き換える。"""
         sx, sy, sz = self.size
-        cells = {}
+        cells, bents = {}, {}
         for (x, y, z), b in self.cells.items():
             if kind == "rotY":
                 np_ = (sz - 1 - z, y, x)
@@ -161,9 +166,11 @@ class Structure:
             else:
                 raise ValueError(f"未知の変換 '{kind}' (rotY / flipX / flipZ)")
             cells[np_] = (b[0], tuple(sorted(_map_props(dict(b[1]), kind).items())))
+            if (x, y, z) in self.bents:
+                bents[np_] = self.bents[(x, y, z)]
         if kind == "rotY":
             self.size = (sz, sy, sx)
-        self.cells = cells
+        self.cells, self.bents = cells, bents
 
     def paste(self, other: "Structure", at, repeat=(1, 1, 1)):
         for ix in range(repeat[0]):
@@ -189,7 +196,10 @@ class Structure:
             b = self.cells[pos]
             if b not in palette:
                 palette.append(b)
-            entries.append({"pos": N._ints(pos), "state": (N.INT, palette.index(b))})
+            entry = {"pos": N._ints(pos), "state": (N.INT, palette.index(b))}
+            if pos in self.bents:
+                entry["nbt"] = (N.COMPOUND, _typed(self.bents[pos]))
+            entries.append(entry)
 
         def pal(b):
             d = {"Name": (N.STRING, b[0])}
@@ -228,6 +238,19 @@ class Structure:
                     lines.append(f"setblock ~{x} ~{y} ~{z} {s}" if x == x2 else f"fill ~{x} ~{y} ~{z} ~{x2} ~{y} ~{z} {s}")
                     x = x2 + 1
         return "\n".join(lines) + "\n"
+
+
+def _typed(d: dict) -> dict:
+    """{"LootTable": "ns:id", "SpawnData": {...}} を art/nbt.py の (タグ, 値) 形式にする。str / int / dict のみ。"""
+    out = {}
+    for k, v in d.items():
+        if isinstance(v, dict):
+            out[k] = (N.COMPOUND, _typed(v))
+        elif isinstance(v, bool) or not isinstance(v, (int, str)):
+            raise ValueError(f"ブロックエンティティの値は str / int / dict のみ: {k}={v!r}")
+        else:
+            out[k] = (N.INT, v) if isinstance(v, int) else (N.STRING, v)
+    return out
 
 
 _ROT = {"north": "east", "east": "south", "south": "west", "west": "north"}
@@ -270,7 +293,7 @@ def from_recipe(doc: dict) -> Structure:
             elif kind == "line":
                 s.line(op["from"], op["to"], b)
             elif kind == "set":
-                s.set(*op["at"], b)
+                s.set(*op["at"], b, op.get("nbt"))
             elif kind == "flood":
                 s.flood(op["at"], b)
             elif kind == "replace":

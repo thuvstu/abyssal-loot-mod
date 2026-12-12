@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "abyssal_loot",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:honey_bottle",
+    "abyssalloot:abyss_ash_powder"
+  ],
+  "result": {
+    "id": "abyssalloot:abyss_traveler_bread",
+    "count": 1
+  }
+}

@@ -25,7 +25,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from art import content, nbt  # noqa: E402
+from art import content, nbt, worldgen  # noqa: E402
 from art.project import LANG, DATA, MOD_ID, Writer, java_source, read_weapon_styles, rel, setup_console  # noqa: E402
 
 NS = f"{MOD_ID}:"
@@ -233,7 +233,16 @@ def generate(w: Writer) -> dict[str, int]:
               for y in range(size[1]) for z in range(size[2]) for x in range(size[0])]
     w.write_bytes(os.path.join(DATA, MOD_ID, "structure", "gametest_floor.nbt"),
                   nbt.structure_bytes(size, blocks))
-    counts["structures"] = 1
+    # --- 自然生成の構造物 (art/worldgen.py): .nbt・ワールド生成 JSON・バイオームタグ・宝箱の戦利品表
+    for sid, (build, *_rest) in worldgen.STRUCTURES.items():
+        w.write_bytes(os.path.join(DATA, MOD_ID, "structure", sid + ".nbt"), build().to_nbt())
+    for relpath, doc in worldgen.worldgen_files().items():
+        w.write_json(os.path.join(DATA, MOD_ID, *relpath.split("/")), doc)
+    tables = worldgen.loot_tables([sid for sid, _col in read_weapon_styles()])
+    for name, doc in tables.items():
+        w.write_json(os.path.join(DATA, MOD_ID, "loot_table", "chests", name + ".json"), doc)
+    counts["structures"] = 1 + len(worldgen.STRUCTURES)
+    counts["loot_tables"] = len(tables)
     return counts
 
 

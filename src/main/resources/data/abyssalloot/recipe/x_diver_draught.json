@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "abyssal_loot",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:kelp",
+    "minecraft:prismarine_crystals",
+    "abyssalloot:abyss_teardrop"
+  ],
+  "result": {
+    "id": "abyssalloot:abyss_diver_draught",
+    "count": 1
+  }
+}

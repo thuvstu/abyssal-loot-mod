@@ -393,5 +393,12 @@
   "key.abyssalloot.vault": "Open Abyss Vault",
   "item.abyssalloot.abyss_excavator": "Abyss Excavator",
   "item.abyssalloot.abyss_lumber_axe": "Abyss Lumber Axe",
-  "item.abyssalloot.abyss_sickle": "Abyss Harvest Sickle"
+  "item.abyssalloot.abyss_sickle": "Abyss Harvest Sickle",
+  "item.abyssalloot.abyss_camp_stew": "Abyssal Camp Stew",
+  "item.abyssalloot.abyss_miner_tonic": "Miner's Abyss Tonic",
+  "item.abyssalloot.abyss_traveler_bread": "Traveler's Abyss Bread",
+  "item.abyssalloot.abyss_diver_draught": "Diver's Abyss Draught",
+  "item.abyssalloot.abyss_feather_charm": "Featherfall Charm",
+  "item.abyssalloot.abyss_ember_ration": "Ember Ration",
+  "item.abyssalloot.abyss_lucky_lantern": "Lantern of Fortune"
 }

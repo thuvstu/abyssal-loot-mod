@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "abyssalloot:abyss_watchtower",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 40,
+    "separation": 14,
+    "salt": 581230047
+  }
+}

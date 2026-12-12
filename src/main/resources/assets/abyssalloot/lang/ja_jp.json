@@ -393,5 +393,12 @@
   "key.abyssalloot.vault": "保管庫を開く",
   "item.abyssalloot.abyss_excavator": "深淵の掘削槌",
   "item.abyssalloot.abyss_lumber_axe": "深淵の伐採斧",
-  "item.abyssalloot.abyss_sickle": "深淵の収穫鎌"
+  "item.abyssalloot.abyss_sickle": "深淵の収穫鎌",
+  "item.abyssalloot.abyss_camp_stew": "深淵の野営鍋",
+  "item.abyssalloot.abyss_miner_tonic": "坑夫の深淵薬",
+  "item.abyssalloot.abyss_traveler_bread": "旅人の深淵パン",
+  "item.abyssalloot.abyss_diver_draught": "潜り手の深淵水",
+  "item.abyssalloot.abyss_feather_charm": "羽落ちの護符",
+  "item.abyssalloot.abyss_ember_ration": "焔の携行食",
+  "item.abyssalloot.abyss_lucky_lantern": "幸運の灯籠"
 }
