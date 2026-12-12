@@ -33,6 +33,7 @@ public class AbyssalLootMod {
 
         NeoForge.EVENT_BUS.register(ModCommands.class);
         NeoForge.EVENT_BUS.register(CombatHandler.class);
+        NeoForge.EVENT_BUS.register(DefeatLog.class);
         NeoForge.EVENT_BUS.register(ArenaGuard.class);
         NeoForge.EVENT_BUS.register(ToolAbilities.class);
         // 撃破処理 (KillHandler) は CombatHandler から分離された際に登録が漏れていた。

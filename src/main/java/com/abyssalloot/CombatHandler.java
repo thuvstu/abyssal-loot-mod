@@ -78,8 +78,8 @@ public final class CombatHandler {
         player.setHealth(player.getMaxHealth() * 0.5f);
         player.removeAllEffects();
         player.clearFire();
-        RunManager.retire(player);  // アリーナを畳み、出撃前の位置へ戻す (追い出し + 5 秒の保護)
         player.sendSystemMessage(Component.literal("§c敗北…深淵の加護で生還し、アリーナから追い出された (装備・欠片は保持)"));
+        RunManager.retire(player, true);  // アリーナを畳み、出撃前の位置へ戻す (追い出し + 5 秒の保護)
     }
 
     /** ボス戦の途中で抜けて戻ったとき、ボスバーを出し直す */
@@ -340,6 +340,7 @@ public final class CombatHandler {
         DelayRunner.reset();
         DamageNumbers.reset();
         KillHandler.reset();
+        DefeatLog.clearAll();
         RunManager.reset();
         StatCalc.reset();
         SubSkills.reset();
