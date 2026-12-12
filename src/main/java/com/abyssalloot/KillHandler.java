@@ -96,8 +96,23 @@ public final class KillHandler {
         if (player.getData(ModAttachments.COMBO.get()) > player.getData(ModAttachments.BEST_COMBO.get())) {
             player.setData(ModAttachments.BEST_COMBO.get(), player.getData(ModAttachments.COMBO.get()));
         }
+        comboMilestone(player, level, player.getData(ModAttachments.COMBO.get()));
         // 雷天の共闘: 雷雨中の討伐は深淵に響く (バニラの天候との融合)
         if (level.isThundering()) RunManager.addGauge(player, 5);
+    }
+
+    /** 連撃の節目 (25 連撃ごと): 少し回復し、奥義ゲージと疾走で攻め続けたくなる手応えを返す */
+    static void comboMilestone(ServerPlayer player, ServerLevel level, int combo) {
+        if (combo <= 0 || combo % 25 != 0) return;
+        int tier = Math.min(4, combo / 25);
+        player.heal(player.getMaxHealth() * 0.05f * tier);
+        RunManager.addGauge(player, 6 * tier);
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.SPEED, 100, tier >= 3 ? 1 : 0, false, false, true));
+        level.playSound(null, player.blockPosition(),
+                net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.PLAYERS,
+                0.6f, 1.2f + 0.15f * tier);
+        player.displayClientMessage(Component.literal("§6§l" + combo + " 連撃！ §e回復・ゲージ・疾走"), true);
     }
 
     /** 放浪の討伐: 試練外でのバニラ敵討伐もカウントし、25体ごとに欠片が戻る */

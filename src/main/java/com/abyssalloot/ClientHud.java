@@ -35,8 +35,12 @@ public final class ClientHud {
     private static float lastSkillCd;
     private static float lastSubCd;
     private static long lastCdSeen;
+    /** 最後にコンボが伸びた時刻 (途切れるまでの残り時間バー用。サーバーは 5 秒で途切れる) */
+    private static long comboSeenAt;
 
     public static void update(ModPackets.HudSync p) {
+        ModPackets.HudSync prev = last;
+        if (p.combo() > 0 && (prev == null || p.combo() > prev.combo())) comboSeenAt = System.currentTimeMillis();
         last = p;
         float lcd = p.lightCd();
         float scd = p.skillCd();
@@ -200,10 +204,15 @@ public final class ClientHud {
         g.drawString(font, "撃破 " + hud.kills(), x0, y, 0xFF9FB0C9);
         y += 12;
         int combo = hud.combo();
-        if (combo >= 10) {
-            int comboColor = combo >= 50 ? 0xFFFF8A3C : combo >= 30 ? 0xFFFFD23C : 0xFFFFFFFF;
-            g.drawString(font, combo + " 連撃！", x0, y, comboColor);
-            y += 12;
+        if (combo >= 3) {
+            int comboColor = combo >= 50 ? 0xFFFF8A3C : combo >= 25 ? 0xFFFFD23C : 0xFFFFFFFF;
+            int next = (combo / 25 + 1) * 25;
+            g.drawString(font, combo + " 連撃！ §7(次の節目 " + next + ")", x0, y, comboColor);
+            y += 10;
+            float left = 1f - Math.min(1f, (System.currentTimeMillis() - comboSeenAt) / 5000f);
+            g.fill(x0, y, x0 + 60, y + 2, 0x80000000);
+            g.fill(x0, y, x0 + Math.round(60 * left), y + 2, left < 0.3f ? 0xFFFF5050 : comboColor);
+            y += 5;
         }
         // 残存敵数 (層クリアまでの目標が分かるように)
         if (hud.waveTotal() > 0 && hud.portalOpen() == 0) {
