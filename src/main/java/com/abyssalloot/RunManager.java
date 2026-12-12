@@ -548,6 +548,7 @@ public final class RunManager {
     }
 
     public static void victory(ServerPlayer player) {
+        announce(player, "§6§l深淵踏破", "§e虚無の底へ辿り着いた");
         if (isDaily(player)) {
             player.sendSystemMessage(Component.literal("§6★ 日替わり深淵【" + dailyPreset() + "】踏破！ ★"));
         } else {
@@ -903,12 +904,8 @@ public final class RunManager {
         ArenaManager.refreshArena(player, floor);
         spawnWave(player, floor);
         var zone = GameData.zoneForFloor(floor);
-        if (floor % 5 == 0) {
-            player.displayClientMessage(Component.literal("§4◆ 第" + floor + "層 — 層主出現！"), false);
-        } else {
-            player.displayClientMessage(Component.literal(
-                    "§5— 第" + floor + "層 [" + zone.name() + "] —"), false);
-        }
+        // 層の始まりは画面中央に大きく出す (チャットに流すと戦闘中に見落とす)
+        announce(player, (floor % 5 == 0 ? "§4§l" : "§f§l") + "第" + floor + "層", floorKindText(floor, zone.name()));
     }
 
     /** ウェーブ湧き: 原作式 waveTotal = 9 + floor*2.4 をMC向けに圧縮. 敵の抽選・能力値は Enemies に委譲 */
@@ -969,6 +966,20 @@ public final class RunManager {
             eliteChance = Math.min(0.9, eliteChance * mut.eliteRate());
         }
         return new WavePlan(count, eliteChance, bossFloor, ascensionFloor);
+    }
+
+    /** 画面中央のタイトル告知 (表示 1.5 秒・前後にフェード) */
+    static void announce(ServerPlayer player, String title, String subtitle) {
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(6, 30, 10));
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.literal(subtitle)));
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.literal(title)));
+    }
+
+    /** 層の種類の一言 (層主・番人・区域名)。層の開始と次層の予告で使う */
+    static String floorKindText(int floor, String zoneName) {
+        if (floor % 5 == 0) return "§c層主が待ち構える";
+        if (GameData.isWardenFloor(floor)) return "§6番人が現れる層 §7[" + zoneName + "]";
+        return "§7[" + zoneName + "]";
     }
 
     /** 層開始時の環境告知: 闇の迷宮・区域 (5層ごとに変わる深層帯) */
@@ -1126,6 +1137,9 @@ public final class RunManager {
         }
         player.setData(ModAttachments.PORTAL_OPEN.get(), 1);
         MISSING_CHECKS.remove(player.getUUID());
+        int nextFloor = player.getData(ModAttachments.FLOOR.get()) + 1;
+        announce(player, "§a§l層クリア", "§f次は第" + nextFloor + "層 — "
+                + floorKindText(nextFloor, GameData.zoneForFloor(nextFloor).name()));
         player.sendSystemMessage(Component.literal("§a◆ 転移門が開いた！ 門をくぐって次の層へ ")
                 .append(Component.literal("§b[次の層へ進む]").withStyle(s -> s
                         .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/abyss next"))
