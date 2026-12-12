@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "abyssal_loot",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    " X ",
+    "GTG"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "X": "abyssalloot:abyss_moonstone",
+    "G": "minecraft:gold_ingot",
+    "T": "minecraft:stick"
+  },
+  "result": {
+    "id": "abyssalloot:abyss_amethyst_rapier",
+    "count": 1
+  }
+}

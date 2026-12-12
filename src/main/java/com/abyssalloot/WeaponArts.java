@@ -579,6 +579,46 @@ public final class WeaponArts {
                 burst(player, "フロストノヴァ！", style);
                 return true;
             }
+            case AMETHYST_RAPIER -> {
+                // 紫晶七連突: 前方へ7連の突き、最後に紫晶が弾ける
+                for (int i = 0; i < 7; i++) {
+                    later(player, i * 2, lv -> lineHit(lv, player, origin, look, 8, 0.7 * attackDamage, 0.6, ParticleTypes.CRIT));
+                }
+                later(player, 16, lv -> aoe(lv, player, origin.add(look.scale(5)), 3.0, 3.0 * attackDamage, true,
+                        ParticleTypes.WITCH));
+                burst(player, "紫晶七連突！", style);
+                return true;
+            }
+            case PRISMARINE_BLADE -> {
+                // 潮晶渦斬: 周囲の敵を渦で引き寄せ、2度斬り払う
+                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class,
+                        new AABB(origin.x - 9, origin.y - 4, origin.z - 9, origin.x + 9, origin.y + 4, origin.z + 9),
+                        CombatUtil::isValidTarget)) {
+                    Vec3 pull = origin.subtract(e.position()).multiply(1, 0, 1).normalize().scale(0.9);
+                    e.setDeltaMovement(pull.x, 0.25, pull.z);
+                    e.hurtMarked = true;
+                }
+                level.sendParticles(ParticleTypes.NAUTILUS, origin.x, origin.y + 1, origin.z, 60, 4, 1, 4, 0.6);
+                later(player, 6, lv -> aoe(lv, player, origin, 5, 2.2 * attackDamage, false, ParticleTypes.BUBBLE));
+                later(player, 14, lv -> aoe(lv, player, origin, 6, 3.0 * attackDamage, true, ParticleTypes.SPLASH));
+                burst(player, "潮晶渦斬！", style);
+                return true;
+            }
+            case VERDANT_STAFF -> {
+                // 森羅の恵み: 周囲を蔓で絡め取り (強い鈍足・毒)、自身を癒す
+                aoe(level, player, origin, 7, 2.0 * attackDamage, false, ParticleTypes.HAPPY_VILLAGER);
+                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class,
+                        new AABB(origin.x - 9, origin.y - 4, origin.z - 9, origin.x + 9, origin.y + 4, origin.z + 9),
+                        CombatUtil::isValidTarget)) {
+                    e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 5));
+                    e.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 1));
+                }
+                player.heal(4.0f);
+                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1));
+                level.sendParticles(ParticleTypes.COMPOSTER, origin.x, origin.y + 0.5, origin.z, 80, 5, 0.5, 5, 0.1);
+                burst(player, "森羅の恵み！", style);
+                return true;
+            }
             case CHRONO_STAFF -> {
                 // クロノシフト: 周囲の敵の時を止め (強い鈍足・弱体)、自身を加速して時の針で打つ
                 for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class,
@@ -1102,6 +1142,25 @@ public final class WeaponArts {
             }
             case CHRONO_STAFF -> // 刻針: 直線を時の針で貫く
                     lineHit(level, player, origin, look, 9, dmg, 0.7, ParticleTypes.WAX_OFF);
+            case AMETHYST_RAPIER -> // 紫晶突: 前方を鋭く貫く
+                    lineHit(level, player, origin, look, 6, dmg, 0.5, ParticleTypes.CRIT);
+            case PRISMARINE_BLADE -> { // 潮返し: 前方を斬り敵を引き寄せる
+                slashCone(level, player, origin, look, 5, dmg, ParticleTypes.NAUTILUS);
+                for (LivingEntity e : targets) {
+                    if (e.distanceTo(player) > 6) continue;
+                    Vec3 pull = origin.subtract(e.position()).multiply(1, 0, 1).normalize().scale(0.5);
+                    e.setDeltaMovement(pull.x, 0.15, pull.z);
+                    e.hurtMarked = true;
+                }
+            }
+            case VERDANT_STAFF -> { // 蔓縛り: 最寄りの敵を蔓で縛る
+                Vec3 at = aimPoint(player, origin, targets, look, 7);
+                aoe(level, player, at, 2.4, dmg, false, ParticleTypes.HAPPY_VILLAGER);
+                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class,
+                        new AABB(at.x - 2.5, at.y - 3, at.z - 2.5, at.x + 2.5, at.y + 3, at.z + 2.5), CombatUtil::isValidTarget)) {
+                    e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 3));
+                }
+            }
             case SOUL_LANTERN -> { // 鬼火: 周囲を魂炎で焼き魂を得る
                 for (LivingEntity e : targets) {
                     if (e.distanceTo(player) > 4.5) continue;

@@ -62,6 +62,16 @@ ROOT_ADVANCEMENT = {
 
 # ---------------------------------------------------------------- 消耗品レシピ
 # 結果 abyss_<key> <- 材料 (欠片 1 + 素材が基本)
+# クラフト武器 (バニラの素材 + 構造物の宝箱で拾う深淵の素材)。name -> (形, 対応表, 完成品 id)
+CRAFT_WEAPONS = {
+    "craft_amethyst_rapier": ([" A ", " X ", "GTG"], {"A": "minecraft:amethyst_shard", "X": f"{NS}abyss_moonstone",
+                                                      "G": "minecraft:gold_ingot", "T": "minecraft:stick"},
+                              f"{NS}abyss_amethyst_rapier"),
+    "craft_prismarine_blade": ([" P ", " P ", "XTX"], {"P": "minecraft:prismarine_shard", "X": f"{NS}abyss_teardrop",
+                                                       "T": "minecraft:stick"}, f"{NS}abyss_prismarine_blade"),
+    "craft_verdant_staff": (["LXL", " T ", " T "], {"L": "#minecraft:leaves", "X": f"{NS}abyss_bloodroot",
+                                                    "T": "minecraft:stick"}, f"{NS}abyss_verdant_staff"),
+}
 # 最上位クラフト (エンドコンテンツ武器)。name -> (材料 id, 完成品 id, 個数)。材料は最終層の層主素材が軸
 ENDGAME_RECIPES = {
     # 夜想曲ノクターン: 終焉神・原初虚無・超越者の素材 + 魂の欠片の核
@@ -208,6 +218,9 @@ def generate(w: Writer) -> dict[str, int]:
     # 素材の使い道 (交換・上位素材への変換)
     for r in doc.get("extra_recipes", []):
         recipe("x_" + r["name"], shapeless(r["ingredients"], r["result"], r.get("count", 1)))
+    for name, (pattern, key, result) in CRAFT_WEAPONS.items():
+        recipe(name, {"type": "minecraft:crafting_shaped", "group": "abyssal_loot", "category": "equipment",
+                      "pattern": pattern, "key": key, "result": {"id": result, "count": 1}})
     # 最上位クラフト: エンドコンテンツ武器 (完成時に Endgame.onCrafted が神話級の銘・接辞を刻む)
     for name, (ing, result, count) in ENDGAME_RECIPES.items():
         recipe(name, shapeless([NS + i for i in ing], NS + result, count))

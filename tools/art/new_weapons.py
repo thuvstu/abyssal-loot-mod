@@ -25,6 +25,15 @@ SWORDS = {
         silhouette="falchion", surface="dragonsteel", bone_spurs=True, spur_count=3, guard="dread", guard_width=2.2,
         handle="dragon_scale", pommel="fang", blade_color=0x7a6060, guard_color=0x6a4630, handle_color=0x3a2420,
         accent=0xff7a3c, blade_width=3.4, blade_length=9.5, seed="dragon_cleaver"),
+    # クラフト武器 (バニラの素材 + 深淵の素材)
+    "abyss_amethyst_rapier": dict(
+        silhouette="rapier", surface="amethyst", guard="rapier", guard_width=1.8, handle="wire", pommel="gem",
+        blade_color=0xb48ae0, guard_color=0xd9a441, handle_color=0x3a2450, accent=0xc58bff,
+        blade_width=2.2, seed="amethyst_rapier"),
+    "abyss_prismarine_blade": dict(
+        silhouette="scimitar", surface="prismarine", guard="shell", guard_width=2.0, handle="cord", pommel="orb",
+        blade_color=0x5fb8a8, guard_color=0x3a7a88, handle_color=0x1a3a44, accent=0x5fd8c0,
+        blade_width=3.0, seed="prismarine_blade"),
 }
 
 # id -> (杖の型, 属性, 上書き)
@@ -32,6 +41,7 @@ STAFFS = {
     "abyss_lunar_staff": ("lunar", "ice", {"shaftMaterial": "quartz", "trimMaterial": "silver"}),
     "abyss_chrono_staff": ("chronomancer", "time", {}),
     "abyss_soul_lantern": ("lanternbearer", "soul", {"trimMaterial": "copper"}),
+    "abyss_verdant_staff": ("druid", "nature", {}),
 }
 
 ANIMATED = set(STAFFS)  # 杖は浮遊物・粒子が動く

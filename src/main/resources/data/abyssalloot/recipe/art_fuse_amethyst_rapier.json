@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "abyssal_loot",
+  "ingredients": [
+    "abyssalloot:art_shard_amethyst_rapier",
+    "abyssalloot:ancient_stone",
+    "abyssalloot:soul_shard",
+    "abyssalloot:soul_shard"
+  ],
+  "result": {
+    "id": "abyssalloot:abyss_amethyst_rapier",
+    "count": 1
+  }
+}

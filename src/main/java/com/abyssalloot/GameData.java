@@ -137,6 +137,10 @@ public final class GameData {
         LUNAR_STAFF("lunar_staff", "月杖", "フロストノヴァ", "周囲を凍てつかせ大きく鈍足にする", 0xcfd8ff),
         CHRONO_STAFF("chrono_staff", "刻杖", "クロノシフト", "敵の時を止め自身を加速する", 0xe0c46a),
         SOUL_LANTERN("soul_lantern", "魂灯杖", "ソウルバーン", "周囲を魂炎で3度焼き魂を得る", 0x5ef2d6),
+        // ---- クラフト武器 (バニラの素材 + 構造物の宝箱で拾う深淵の素材で作る。ドロップ・断片からも出る)
+        AMETHYST_RAPIER("amethyst_rapier", "紫晶細剣", "紫晶七連突", "前方へ7連の突き、最後に紫晶が弾ける", 0xc58bff),
+        PRISMARINE_BLADE("prismarine_blade", "潮晶刀", "潮晶渦斬", "周囲を渦で引き寄せ2度斬り払う", 0x5fd8c0),
+        VERDANT_STAFF("verdant_staff", "森霊杖", "森羅の恵み", "蔓で周囲を絡め取り毒を与え、自身を癒す", 0x7fd860),
         // ---- エンドコンテンツ (最上位クラフト専用。ドロップ・商店・奥義の断片には出ない)
         NOCTURNE("nocturne", "夜想曲ノクターン", "終曲・天命", "律動に応じた旋律を一斉に奏で、HPシールドを纏う", 0xb48cff),
         AIBOU("aibou", "相棒の剣", "絆断・限界の先", "器Lvと段階に応じて威力が伸びる大斬撃", 0x7ce8ff);
@@ -1143,6 +1147,9 @@ public final class GameData {
             java.util.Map.entry("lunar_staff", wb(-6, 0, 18, 30, 0, 0, 0, 0, 0, 0, 0)),
             java.util.Map.entry("chrono_staff", wb(-8, 10, 0, 35, 0, 0, 0, 0, 0, 6, 0)),
             java.util.Map.entry("soul_lantern", wb(-4, 0, 10, 38, 0, 0, 0, 0, 0, 0, 0)),
+            java.util.Map.entry("amethyst_rapier", wb(-2, 18, 0, 0, 0, 0, 12, 15, 0, 6, 0)),
+            java.util.Map.entry("prismarine_blade", wb(2, 4, 12, 0, 0, 1, 0, 0, 0, 0, 10)),
+            java.util.Map.entry("verdant_staff", wb(-6, 0, 14, 30, 0, 0, 0, 0, 0, 0, 15)),
             java.util.Map.entry("nocturne", wb(15, 0, 20, 45, 1, 0, 10, 0, 20, 0, 10)),
             java.util.Map.entry("aibou", wb(25, 10, 10, 0, 0, 0, 10, 20, 0, 8, 0)));
 
@@ -1189,6 +1196,8 @@ public final class GameData {
             java.util.Map.entry("crystal_sword", new ShapeBonus(0, 1, 0)),
             java.util.Map.entry("sakura_blade", new ShapeBonus(0, 1, 1)),
             java.util.Map.entry("dragon_cleaver", new ShapeBonus(1, 1, 0)),
+            java.util.Map.entry("amethyst_rapier", new ShapeBonus(1, 0, 1)),
+            java.util.Map.entry("prismarine_blade", new ShapeBonus(0, 1, 0)),
             java.util.Map.entry("nocturne", new ShapeBonus(1, 1, 0)),
             java.util.Map.entry("aibou", new ShapeBonus(1, 1, 1)));
 
@@ -1225,7 +1234,10 @@ public final class GameData {
             java.util.Map.entry("dragon_cleaver", "burst4"),
             java.util.Map.entry("lunar_staff", "heal6"),
             java.util.Map.entry("chrono_staff", "heal6"),
-            java.util.Map.entry("soul_lantern", "soul3"));
+            java.util.Map.entry("soul_lantern", "soul3"),
+            java.util.Map.entry("amethyst_rapier", "crit3"),
+            java.util.Map.entry("prismarine_blade", "swipe5"),
+            java.util.Map.entry("verdant_staff", "heal6"));
 
     /* ---------------- 全武器の固有能力 (命中・撃破・被弾で発動) ----------------
      * kind: CHAIN (確率連鎖) / FROST (確率凍結) / SOUL (命中で魂) /
@@ -1282,6 +1294,9 @@ public final class GameData {
                     java.util.Map.entry("lunar_staff", new WeaponAbility("FROST", 0.45, 1.2, "命中時45%で凍結")),
                     java.util.Map.entry("chrono_staff", new WeaponAbility("CHAIN", 0.3, 0.6, "命中時30%で連鎖")),
                     java.util.Map.entry("soul_lantern", new WeaponAbility("SOUL", 0.55, 8, "命中時55%で魂+8")),
+                    java.util.Map.entry("amethyst_rapier", new WeaponAbility("EXECUTE", 1.0, 0.35, "瀕死へ+35%")),
+                    java.util.Map.entry("prismarine_blade", new WeaponAbility("CHAIN", 0.25, 0.5, "命中時25%で連鎖")),
+                    java.util.Map.entry("verdant_staff", new WeaponAbility("POISON", 0.35, 1.0, "命中時35%で猛毒")),
                     java.util.Map.entry("nocturne", new WeaponAbility("SOUL", 0.5, 6, "命中時50%で魂+6")),
                     java.util.Map.entry("aibou", new WeaponAbility("EXECUTE", 1.0, 0.5, "瀕死へ+50%")));
 
@@ -1341,6 +1356,9 @@ public final class GameData {
                     java.util.Map.entry("lunar_staff", new LightSkill("氷月弾", "最寄りの敵を凍らせる", 1.9f, 1.15)),
                     java.util.Map.entry("chrono_staff", new LightSkill("刻針", "直線を時の針で貫く", 1.6f, 1.2)),
                     java.util.Map.entry("soul_lantern", new LightSkill("鬼火", "周囲を魂炎で焼き魂を得る", 1.8f, 1.0)),
+                    java.util.Map.entry("amethyst_rapier", new LightSkill("紫晶突", "前方を鋭く貫く", 1.2f, 1.2)),
+                    java.util.Map.entry("prismarine_blade", new LightSkill("潮返し", "前方を斬り敵を引き寄せる", 1.5f, 1.1)),
+                    java.util.Map.entry("verdant_staff", new LightSkill("蔓縛り", "最寄りの敵を蔓で縛る", 1.8f, 1.0)),
                     java.util.Map.entry("nocturne", new LightSkill("数列詠唱", "数列を数字キーで入力し、桁ごとに旋律を発動", 15f, 1.0)),
                     java.util.Map.entry("aibou", new LightSkill("相棒の大技", "メーターを消費して周囲を薙ぎ払う", 3.0f, 2.0)));
 

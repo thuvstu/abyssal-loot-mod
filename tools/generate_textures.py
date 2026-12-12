@@ -134,6 +134,9 @@ WEAPON_MODELS = {
     "abyss_lunar_staff": (_staff(), 0xcfd8ff, "ice", "weapon"),
     "abyss_chrono_staff": (_staff(), 0xe0c46a, "steel", "weapon"),
     "abyss_soul_lantern": (_staff(orb="void"), 0x5ef2d6, "void", "weapon"),
+    "abyss_amethyst_rapier": (_sw(style="rune", w=2.0), 0xc58bff, "ice", "weapon"),
+    "abyss_prismarine_blade": (_sw(w=2.8), 0x5fd8c0, "steel", "weapon"),
+    "abyss_verdant_staff": (_staff(), 0x7fd860, "steel", "weapon"),
     "abyss_wand": (shapes.wand, 0xd6b8ff, "steel", "weapon"),
     "abyss_hammer": (_hammer(), 0xff6a7d, "steel", "weapon"),
     "abyss_quake_hammer": (_hammer(size=6.0), 0xc9a227, "steel", "weapon"),
@@ -338,7 +341,7 @@ VERTICAL_ITEMS = {
     "abyss_shovel", "abyss_hoe", "abyss_ember_flail", "abyss_scythe", "abyss_soul_scythe",
     "abyss_tome", "abyss_chaos_tome", "abyss_flame_grimoire", "abyss_war_horn",
     "abyss_depth_gun", "abyss_gauntlet", "abyss_titan_gauntlet", "abyss_howling_claw", "abyss_sickle",
-    "abyss_lunar_staff", "abyss_chrono_staff", "abyss_soul_lantern",
+    "abyss_lunar_staff", "abyss_chrono_staff", "abyss_soul_lantern", "abyss_verdant_staff",
 }
 
 # 3D モデルを持つアイテムの 2D ドット絵 (インベントリ表示用)

@@ -255,6 +255,10 @@ public final class ModItems {
     public static final DeferredItem<Item> ABYSS_LUNAR_STAFF = transformWeapon("abyss_lunar_staff", Rarity.RARE);
     public static final DeferredItem<Item> ABYSS_CHRONO_STAFF = transformWeapon("abyss_chrono_staff", Rarity.RARE);
     public static final DeferredItem<Item> ABYSS_SOUL_LANTERN = transformWeapon("abyss_soul_lantern", Rarity.RARE);
+    // ---- クラフト武器
+    public static final DeferredItem<Item> ABYSS_AMETHYST_RAPIER = weapon("abyss_amethyst_rapier", Rarity.RARE);
+    public static final DeferredItem<Item> ABYSS_PRISMARINE_BLADE = weapon("abyss_prismarine_blade", Rarity.RARE);
+    public static final DeferredItem<Item> ABYSS_VERDANT_STAFF = weapon("abyss_verdant_staff", Rarity.RARE);
     // ---- エンドコンテンツ (最上位クラフト専用)
     public static final DeferredItem<Item> ABYSS_NOCTURNE = endgameWeapon("abyss_nocturne");
     public static final DeferredItem<Item> ABYSS_AIBOU = endgameWeapon("abyss_aibou");
@@ -607,6 +611,9 @@ public final class ModItems {
                         output.accept(ABYSS_LUNAR_STAFF.get());
                         output.accept(ABYSS_CHRONO_STAFF.get());
                         output.accept(ABYSS_SOUL_LANTERN.get());
+                        output.accept(ABYSS_AMETHYST_RAPIER.get());
+                        output.accept(ABYSS_PRISMARINE_BLADE.get());
+                        output.accept(ABYSS_VERDANT_STAFF.get());
                         output.accept(ABYSS_NOCTURNE.get());
                         output.accept(ABYSS_AIBOU.get());
                         output.accept(AIBOU_LIMIT_STONE.get());
@@ -825,6 +832,9 @@ public final class ModItems {
             case LUNAR_STAFF -> ABYSS_LUNAR_STAFF.get();
             case CHRONO_STAFF -> ABYSS_CHRONO_STAFF.get();
             case SOUL_LANTERN -> ABYSS_SOUL_LANTERN.get();
+            case AMETHYST_RAPIER -> ABYSS_AMETHYST_RAPIER.get();
+            case PRISMARINE_BLADE -> ABYSS_PRISMARINE_BLADE.get();
+            case VERDANT_STAFF -> ABYSS_VERDANT_STAFF.get();
             case NOCTURNE -> ABYSS_NOCTURNE.get();
             case AIBOU -> ABYSS_AIBOU.get();
         };
