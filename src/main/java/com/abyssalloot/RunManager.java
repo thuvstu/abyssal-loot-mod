@@ -780,9 +780,44 @@ public final class RunManager {
                 + " §7遺物 §f" + relics + "個"
                 + " §7技能 §f" + passives + "個"));
         player.sendSystemMessage(Component.literal("§6スコア §e" + score));
+        showPersonalBest(player, score, floor);
+        showNextGoals(player);
         if (!defeated) {
             player.sendSystemMessage(Component.literal(
                     "§7次は §f/abyss start §7で再出撃 (§f/abyss keep §7で装備を継承)"));
+        }
+    }
+
+    /** 自己ベストとの比較。更新したら画面中央でも祝う */
+    private static void showPersonalBest(ServerPlayer player, int score, int floor) {
+        int bestScore = player.getData(ModAttachments.BEST_SCORE.get());
+        int bestFloor = player.getData(ModAttachments.BEST_FLOOR.get());
+        boolean newScore = score > bestScore;
+        boolean newFloor = floor > bestFloor;
+        if (newScore) player.setData(ModAttachments.BEST_SCORE.get(), score);
+        if (newFloor) player.setData(ModAttachments.BEST_FLOOR.get(), floor);
+        if (bestScore == 0 && bestFloor == 0) return;  // 初回は比べる相手がいない
+        if (newScore || newFloor) {
+            player.sendSystemMessage(Component.literal("§a§l自己ベスト更新！ " + (newFloor ? "§f最深 第" + floor + "層 " : "")
+                    + (newScore ? "§fスコア " + score + " §7(前回 " + bestScore + ")" : "")));
+            announce(player, "§a§l自己ベスト更新", newFloor ? "§f最深 第" + floor + "層" : "§fスコア " + score);
+        } else {
+            player.sendSystemMessage(Component.literal("§7自己ベスト: 第" + bestFloor + "層 / スコア " + bestScore
+                    + " §8(あと " + (bestScore - score) + ")"));
+        }
+    }
+
+    /** まだ取っていない実績から次の目標を 2 つ示す (クリックで実績一覧) */
+    private static void showNextGoals(ServerPlayer player) {
+        String raw = player.getData(ModAttachments.ACH.get());
+        var have = new java.util.HashSet<String>();
+        if (raw != null && !raw.isBlank()) have.addAll(java.util.List.of(raw.split(",")));
+        int shown = 0;
+        for (var a : GameData.ACHIEVEMENTS) {
+            if (have.contains(a.id())) continue;
+            player.sendSystemMessage(Component.literal("§e次の目標: §f" + a.title() + " §7— " + a.desc())
+                    .withStyle(s -> s.withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/abyss ach"))));
+            if (++shown >= 2) break;
         }
     }
 

@@ -170,6 +170,11 @@ public final class ModAttachments {
     /** ラン中の最大コンボ (スコア用) */
     public static final Supplier<AttachmentType<Integer>> BEST_COMBO =
             reg("best_combo", 0, Codec.INT);
+    /** これまでの最高スコア・最深到達層 (冒険をまたいで残る。結果画面で自己ベストと比べる) */
+    public static final Supplier<AttachmentType<Integer>> BEST_SCORE =
+            reg("best_score", 0, Codec.INT);
+    public static final Supplier<AttachmentType<Integer>> BEST_FLOOR =
+            reg("best_floor", 0, Codec.INT);
     /** ラン中の累積与ダメ (スコア用。切り捨ての合計) */
     public static final Supplier<AttachmentType<Integer>> DMG_DEALT =
             reg("dmg_dealt", 0, Codec.INT);
