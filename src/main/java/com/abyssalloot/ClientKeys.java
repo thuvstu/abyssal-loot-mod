@@ -29,6 +29,23 @@ public final class ClientKeys {
     private static KeyMapping quickKey;
     private static KeyMapping vaultKey;
 
+    /** HUD・画面の案内に出すキー名 (プレイヤーが割り当てを変えていれば変更後のキー)。id = art / skill / dash / hub / next / sub / quick / vault */
+    public static String label(String id) {
+        KeyMapping k = switch (id) {
+            case "art" -> artKey;
+            case "skill" -> skillKey;
+            case "dash" -> dashKey;
+            case "hub" -> hubKey;
+            case "next" -> nextKey;
+            case "sub" -> subKey;
+            case "quick" -> quickKey;
+            case "vault" -> vaultKey;
+            default -> null;
+        };
+        if (k == null) return "?";
+        return k.getTranslatedKeyMessage().getString().toUpperCase(java.util.Locale.ROOT);
+    }
+
     public static void init(IEventBus modBus) {
         registerKeyMappings(modBus);
         registerKeyTickHandler();

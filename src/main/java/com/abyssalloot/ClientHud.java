@@ -149,8 +149,9 @@ public final class ClientHud {
         String gaugeText = String.format("魂 %.0f/100", soul);
         g.drawString(font, gaugeText, x0, y0 + 12, soul >= 100 ? 0xFFE14AFF : 0xFFC9CFDE);
         // MAX時の奥義促し (ゲージ右側に点滅)
-        if (soul >= 100 && blink) {
-            g.drawString(font, "R!", x0 + bw + 6, y0 + 12, 0xFFE14AFF);
+        if (soul >= 100) {
+            g.drawString(font, "[" + ClientKeys.label("art") + "] 奥義!", x0 + bw + 6, y0 + 12,
+                    blink ? 0xFFE14AFF : 0xFFFFFFFF);
         }
     }
 
@@ -175,12 +176,12 @@ public final class ClientHud {
         if (lightCd > 0) {
             float max = Math.max(1f, lightCdMax);
             bar(g, x0, y, 90, 5, lightCd / max, 0xFF7CC8FF, false);
-            g.drawString(font, String.format("小技 %.1fs", lightCd), x0 + 96, y - 1, 0xFF7CC8FF);
+            g.drawString(font, String.format("[右] 小技 %.1fs", lightCd), x0 + 96, y - 1, 0xFF7CC8FF);
             y += 11;
         }
         // sub skill (C key), CD shown while active
         var sub = SubSkills.byId(hud.subSkill());
-        g.drawString(font, "Sub: " + sub.name() + " (C)", x0, y, 0xFF9FD8FF);
+        g.drawString(font, "[" + ClientKeys.label("sub") + "] " + sub.name() + (subCd > 0 ? "" : " §a使用可"), x0, y, 0xFF9FD8FF);
         y += 10;
         if (subCd > 0) {
             float max = Math.max(1f, subCdMax);
@@ -193,7 +194,10 @@ public final class ClientHud {
         if (skillCd > 0) {
             float max = Math.max(1f, skillCdMax);
             bar(g, x0, y, 90, 5, skillCd / max, 0xFFFFD23C, false);
-            g.drawString(font, String.format("必殺 %.1fs", skillCd), x0 + 96, y - 1, 0xFFFFD23C);
+            g.drawString(font, String.format("[%s] 必殺 %.1fs", ClientKeys.label("skill"), skillCd), x0 + 96, y - 1, 0xFFFFD23C);
+            y += 11;
+        } else {
+            g.drawString(font, "[" + ClientKeys.label("skill") + "] 必殺技 使用可", x0, y, 0xFFFFD23C);
             y += 11;
         }
         return y;
@@ -226,26 +230,38 @@ public final class ClientHud {
     /** 未選択の提示・転移門 (点滅) */
     private static void renderPendingPrompts(GuiGraphics g, Font font, ModPackets.HudSync hud,
                                              int x0, int y, boolean blink) {
-        if (hud.pendingBoons() > 0 && blink) {
-            g.drawString(font, "◆祝福未選択 ×" + hud.pendingBoons() + " (G→祝福)", x0, y, 0xFFE14AFF);
+        // 点滅で消すと読む前に見失うため、常に出して明るさだけ変える
+        String hub = "[" + ClientKeys.label("hub") + "]";
+        if (hud.pendingBoons() > 0) {
+            g.drawString(font, "◆祝福を選べます ×" + hud.pendingBoons() + " " + hub, x0, y, pulse(0xFFE14AFF, blink));
             y += 12;
         }
-        if (hud.relicPending() != 0 && blink) {
-            g.drawString(font, "◆遺物未選択 (G→遺物)", x0, y, 0xFFB44BFF);
+        if (hud.relicPending() != 0) {
+            g.drawString(font, "◆遺物を選べます " + hub, x0, y, pulse(0xFFB44BFF, blink));
             y += 12;
         }
-        if (hud.passivePending() != 0 && blink) {
-            g.drawString(font, "◆技能未選択 (G→技能)", x0, y, 0xFF4BA8FF);
+        if (hud.passivePending() != 0) {
+            g.drawString(font, "◆技能を選べます " + hub, x0, y, pulse(0xFF4BA8FF, blink));
             y += 12;
         }
-        if (hud.attrPoints() > 0 && blink) {
-            g.drawString(font, "属性+" + hud.attrPoints() + " (G→ステータス)", x0, y, 0xFF7CFFB2);
+        if (hud.attrPoints() > 0) {
+            g.drawString(font, "属性ポイント +" + hud.attrPoints() + " " + hub + "→ステータス", x0, y, pulse(0xFF7CFFB2, blink));
             y += 12;
         }
-        // 画面上中央はバニラのボスバー (層主戦)、右上は効果アイコンと被るため
-        // 左上のこのゾーンに集約する。バニラHUDと被らない位置は左上 (通常空き) のみ。
-        if (hud.portalOpen() != 0 && blink) {
-            g.drawString(font, "◆転移門OPEN! (門をくぐって次層へ)", x0, y, 0xFF7CFFB2);
+        // 画面上中央はバニラのボスバー (層主戦)、右上は効果アイコンと被るため左上に集約する
+        if (hud.portalOpen() != 0) {
+            g.drawString(font, "◆転移門が開いた！ 門をくぐるか [" + ClientKeys.label("next") + "] で次の層へ",
+                    x0, y, pulse(0xFF7CFFB2, blink));
         }
+    }
+
+    /** 点滅の代わりに、色を白寄りにして目を引く */
+    private static int pulse(int color, boolean on) {
+        return on ? color : (color & 0xFF000000) | ((color & 0xFEFEFE) >> 1) + 0x7F7F7F;
+    }
+
+    /** ハブ画面の未選択バッジ用 */
+    static ModPackets.HudSync lastSync() {
+        return last;
     }
 }

@@ -20,7 +20,9 @@ public class HubScreen extends Screen {
             new Entry("祝福を選ぶ", "abyss boon", UiKit.VIOLET),
             new Entry("層間イベント", "abyss event_screen", UiKit.VIOLET),
             new Entry("遺物を選ぶ", "abyss relic", UiKit.VIOLET),
-            new Entry("技能の再提示", "abyss passive", UiKit.BLUE),
+            new Entry("技能を選ぶ", "abyss passive", UiKit.BLUE),
+            new Entry("実績", "abyss ach", UiKit.SUB),
+            new Entry("区域の情報", "abyss zone", UiKit.SUB),
     };
     private static final Entry[] RIGHT = {
             new Entry("鍛造", "abyss forge", UiKit.CYAN),
@@ -93,7 +95,26 @@ public class HubScreen extends Screen {
         UiKit.section(g, font, "進行と選択", width / 2 - BW - 6, sy, UiKit.GOLD);
         UiKit.section(g, font, "装備と情報", width / 2 + 6, sy, UiKit.CYAN);
         super.render(g, mouseX, mouseY, partialTick);
-        UiKit.keyHints(g, font, width / 2, Math.min(height - 13, y1 + 5), "G", "開閉", "ESC", "閉じる");
+        renderBadges(g);
+        UiKit.keyHints(g, font, width / 2, Math.min(height - 13, y1 + 5), ClientKeys.label("hub"), "開閉", "ESC", "閉じる");
+    }
+
+    /** 選べるものが残っているボタンに印を付ける (どこを押せばいいか一目で分かるように) */
+    private void renderBadges(GuiGraphics g) {
+        var hud = ClientHud.lastSync();
+        if (hud == null || !hud.inRun()) return;
+        boolean blink = (System.currentTimeMillis() / 400) % 2 == 0;
+        int x = width / 2 - 6 - 10;
+        int y = gridY() + 4;
+        if (hud.portalOpen() != 0) badge(g, x, y, blink);
+        if (hud.pendingBoons() > 0) badge(g, x, y + ROW * 2, blink);
+        if (hud.relicPending() != 0) badge(g, x, y + ROW * 4, blink);
+        if (hud.passivePending() != 0) badge(g, x, y + ROW * 5, blink);
+        if (hud.attrPoints() > 0) badge(g, width / 2 + 6 + BW - 10, y + ROW * 7, blink);
+    }
+
+    private void badge(GuiGraphics g, int x, int y, boolean blink) {
+        g.drawString(font, "●", x, y, blink ? 0xFFFFD23C : 0xFFFF8A3C);
     }
 
     /** 進行状況カード: 層・モード・残存 (ゲージ)・魂 (ゲージ)・未選択の祝福 */
