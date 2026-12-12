@@ -42,13 +42,19 @@ public final class BoonHandler {
         offerBoons(player);
     }
 
+    private static java.util.List<String> ownedLines(ServerPlayer player) {
+        var out = new java.util.ArrayList<String>();
+        for (var e : RunManager.boonsOf(player).entrySet()) out.add(e.getKey() + ":" + e.getValue());
+        return out;
+    }
+
     /** 選択GUI + フラッシュHUDをクライアントへ送る */
     private static void presentBoonGui(ServerPlayer player) {
         String raw = player.getData(ModAttachments.OFFER.get());
         if (raw == null || raw.isBlank()) return;
         var ids = new java.util.ArrayList<String>(java.util.List.of(raw.split(",")));
         ModPackets.send(player,
-                new ModPackets.BoonSync(ids, RunManager.pendingBoonsOf(player)));
+                new ModPackets.BoonSync(ids, RunManager.pendingBoonsOf(player), ownedLines(player)));
         CombatHandler.sendHud(player);
     }
 

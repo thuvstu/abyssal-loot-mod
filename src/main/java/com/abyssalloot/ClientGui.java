@@ -185,7 +185,8 @@ public final class ClientGui {
      * 祝福の3択を受け取り、選択画面を開く。既に選択画面が開いている場合は内容だけ差し替える
      * (連続レベルアップで次の提示に平滑に移る)。他のGUIが開いていれば上書きする。
      */
-    public static void showBoonChoices(List<String> choices, int remaining) {
+    public static void showBoonChoices(List<String> choices, int remaining, List<String> owned) {
+        BoonSelectScreen.setOwned(owned);
         boonChoices = choices == null ? List.of() : List.copyOf(choices);
         boonRemaining = remaining;
         var mc = Minecraft.getInstance();

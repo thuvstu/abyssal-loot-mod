@@ -21,6 +21,24 @@ public class BoonSelectScreen extends Screen {
     /** 選択送信済みフラグ (連打でパケットが二重送信されるのを防ぐ) */
     private boolean chosen;
 
+    /** 今の冒険で持っている祝福 (id → 個数)。サーバーの BoonSync で毎回差し替わる */
+    private static java.util.Map<String, Integer> owned = java.util.Map.of();
+
+    static void setOwned(List<String> lines) {
+        var m = new java.util.HashMap<String, Integer>();
+        if (lines != null) {
+            for (String l : lines) {
+                String[] kv = l.split(":");
+                if (kv.length != 2) continue;
+                try {
+                    m.put(kv[0], Integer.parseInt(kv[1]));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        owned = m;
+    }
+
     public BoonSelectScreen(List<String> choices, int remaining) {
         super(Component.literal("祝福を選択"));
         this.choices = choices == null ? List.of() : List.copyOf(choices);
@@ -66,8 +84,10 @@ public class BoonSelectScreen extends Screen {
         int y1 = choiceY() + choices.size() * 28 + 8;
         UiKit.panel(g, x0, y0, x1, y1, UiKit.GOLD);
         UiKit.titleBar(g, font, x0, x1, y0, "レベルアップ — 祝福を選べ", UiKit.GOLD);
-        g.drawCenteredString(font, "未選択の残り " + Math.max(1, remaining) + " 件 (閉じても失われない)",
-                width / 2, y0 + 24, UiKit.SUB);
+        int kinds = owned.size();
+        int total = owned.values().stream().mapToInt(Integer::intValue).sum();
+        g.drawCenteredString(font, "未選択の残り " + Math.max(1, remaining) + " 件 (閉じても失われない)  §7所持 "
+                + kinds + " 種 / " + total + " 個", width / 2, y0 + 24, UiKit.SUB);
         int y = choiceY();
         for (int i = 0; i < choices.size(); i++) {
             drawChoice(g, i, choiceX(), y, choiceW(), mouseX, mouseY);
@@ -95,7 +115,11 @@ public class BoonSelectScreen extends Screen {
         UiKit.card(g, x, y, w, 24, frame, hover);
         g.drawString(font, String.valueOf(i + 1), x + 9, y + 8, UiKit.alpha(frame, 0xFF), true);
         g.drawString(font, def.name(), x + 20, y + 3, hover ? UiKit.TITLE : frame, false);
-        UiKit.chip(g, font, grade, x + w - font.width(grade) - 18, y + 2, frame);
+        int gx = x + w - font.width(grade) - 18;
+        UiKit.chip(g, font, grade, gx, y + 2, frame);
+        int have = owned.getOrDefault(def.id(), 0);
+        String tag = have > 0 ? "所持 ×" + have + " → ×" + (have + 1) : "新規";
+        g.drawString(font, tag, gx - font.width(tag) - 8, y + 4, have > 0 ? 0xFFFFD23C : 0xFF7CFFB2, false);
         g.drawString(font, def.desc(), x + 20, y + 14, 0xFFC9CFDE, false);
     }
 

@@ -367,15 +367,18 @@ public final class ModPackets {
     }
 
     /** サーバー→クライアント: 祝福の3択表示 (選択GUIを開く)。remaining = 未選択の残数 */
-    public record BoonSync(java.util.List<String> choices, int remaining) implements CustomPacketPayload {
+    /** owned = 今の冒険で持っている祝福 ("id:個数")。選ぶ前に重ね取りかどうか分かるように */
+    public record BoonSync(java.util.List<String> choices, int remaining, java.util.List<String> owned)
+            implements CustomPacketPayload {
         public static final Type<BoonSync> TYPE =
                 new Type<>(Identifier.fromNamespaceAndPath(AbyssalLootMod.MODID, "boon_sync"));
         public static final StreamCodec<RegistryFriendlyByteBuf, BoonSync> CODEC = StreamCodec.of(
                 (buf, p) -> {
                     writeLines(buf, p.choices());
                     buf.writeVarInt(p.remaining());
+                    writeLines(buf, p.owned());
                 },
-                buf -> new BoonSync(readLines(buf), buf.readVarInt()));
+                buf -> new BoonSync(readLines(buf), buf.readVarInt(), readLines(buf)));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -383,7 +386,7 @@ public final class ModPackets {
         }
 
         public static void handle(BoonSync payload, IPayloadContext ctx) {
-            ctx.enqueueWork(() -> ClientGui.showBoonChoices(payload.choices(), payload.remaining()));
+            ctx.enqueueWork(() -> ClientGui.showBoonChoices(payload.choices(), payload.remaining(), payload.owned()));
         }
     }
 
