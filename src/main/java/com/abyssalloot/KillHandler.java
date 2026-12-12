@@ -73,6 +73,7 @@ public final class KillHandler {
         var rand = player.getRandom();
 
         countKill(player, level);
+        killFeedback(player, event, level);
         roamKillBonus(player, event, level);
         rollKillDrops(player, level, rand);
         handleMobDeathAbilities(player, event, level, rand);
@@ -99,6 +100,31 @@ public final class KillHandler {
         comboMilestone(player, level, player.getData(ModAttachments.COMBO.get()));
         // 雷天の共闘: 雷雨中の討伐は深淵に響く (バニラの天候との融合)
         if (level.isThundering()) RunManager.addGauge(player, 5);
+    }
+
+    /** 撃破の手応え: 連撃が伸びるほど音程が上がる撃破音と、強敵撃破の派手な演出 */
+    private static void killFeedback(ServerPlayer player, LivingDeathEvent event, ServerLevel level) {
+        var dead = event.getEntity();
+        double x = dead.getX(), y = dead.getY() + dead.getBbHeight() * 0.5, z = dead.getZ();
+        int combo = player.getData(ModAttachments.COMBO.get());
+        float pitch = 0.8f + Math.min(1.2f, combo * 0.03f);
+        // 撃破音は倒した本人にだけ鳴らす (周りのプレイヤーにはうるさいので)
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(
+                        net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP),
+                net.minecraft.sounds.SoundSource.PLAYERS, player.getX(), player.getY(), player.getZ(),
+                0.35f, pitch, player.getRandom().nextLong()));
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL, x, y, z, 4, 0.2, 0.2, 0.2, 0.02);
+        boolean boss = RunManager.BOSS_BARS.containsKey(dead) || dead.getTags().contains(Enemies.WARDEN_TAG);
+        if (boss || Enemies.isElite(dead)) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, x, y, z,
+                    boss ? 120 : 30, 0.5, 0.6, 0.5, boss ? 0.6 : 0.35);
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION, x, y, z, 1, 0, 0, 0, 0);
+            level.playSound(null, dead.blockPosition(), boss
+                            ? net.minecraft.sounds.SoundEvents.UI_TOAST_CHALLENGE_COMPLETE
+                            : net.minecraft.sounds.SoundEvents.FIREWORK_ROCKET_BLAST,
+                    net.minecraft.sounds.SoundSource.PLAYERS, boss ? 0.9f : 0.7f, 1.0f);
+        }
     }
 
     /** 連撃の節目 (25 連撃ごと): 少し回復し、奥義ゲージと疾走で攻め続けたくなる手応えを返す */
