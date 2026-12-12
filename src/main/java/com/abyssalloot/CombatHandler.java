@@ -99,6 +99,32 @@ public final class CombatHandler {
         }
     }
 
+    /** 装備を拾ったら、今つけている同じ部位の装備と威力を比べてアクションバーに出す */
+    @SubscribeEvent
+    public static void onGearPickup(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Post event) {
+        if (!(event.getPlayer() instanceof ServerPlayer player)) return;
+        var picked = event.getOriginalStack();
+        int power = GearData.powerOf(picked);
+        if (power <= 0) return;
+        ItemStack current;
+        if (ModItems.styleOf(picked.getItem()) != null) {
+            current = player.getMainHandItem();
+        } else {
+            var slot = ModItems.slotOf(picked.getItem());
+            if (slot == null) return;
+            current = player.getItemBySlot(slot);
+        }
+        int now = GearData.powerOf(current);
+        String verdict;
+        if (now <= 0) verdict = "§a装備していない部位";
+        else {
+            int pct = Math.round((power - now) * 100f / now);
+            verdict = pct > 0 ? "§a今より +" + pct + "% 強い" : pct < 0 ? "§c今より " + pct + "%" : "§7今と同じくらい";
+        }
+        player.displayClientMessage(Component.literal(GearData.rarityColor(GearData.rarityOf(picked))
+                + picked.getHoverName().getString() + " §7威力 " + power + " — " + verdict), true);
+    }
+
     /* ---------------- 破壊物 ---------------- */
 
     @SubscribeEvent
