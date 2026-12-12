@@ -16,6 +16,7 @@ public class HubScreen extends Screen {
 
     private static final Entry[] LEFT = {
             new Entry("出撃する", "abyss start", UiKit.GOLD),
+            new Entry("職業と武器を選んで出撃", "#loadout", UiKit.GOLD),
             new Entry("次の層へ", "abyss next", UiKit.GOLD),
             new Entry("祝福を選ぶ", "abyss boon", UiKit.VIOLET),
             new Entry("層間イベント", "abyss event_screen", UiKit.VIOLET),
@@ -75,6 +76,10 @@ public class HubScreen extends Screen {
         int y = gridY();
         for (Entry e : entries) {
             addRenderableWidget(UiButton.of(e.label(), x, y, BW, ROW - 3, e.accent(), () -> {
+                if (e.command().equals("#loadout")) {
+                    Minecraft.getInstance().setScreen(new LoadoutScreen());
+                    return;
+                }
                 var conn = Minecraft.getInstance().getConnection();
                 if (conn != null) conn.sendCommand(e.command());
             }));
@@ -106,10 +111,10 @@ public class HubScreen extends Screen {
         boolean blink = (System.currentTimeMillis() / 400) % 2 == 0;
         int x = width / 2 - 6 - 10;
         int y = gridY() + 4;
-        if (hud.portalOpen() != 0) badge(g, x, y, blink);
-        if (hud.pendingBoons() > 0) badge(g, x, y + ROW * 2, blink);
-        if (hud.relicPending() != 0) badge(g, x, y + ROW * 4, blink);
-        if (hud.passivePending() != 0) badge(g, x, y + ROW * 5, blink);
+        if (hud.portalOpen() != 0) badge(g, x, y + ROW * 2, blink);
+        if (hud.pendingBoons() > 0) badge(g, x, y + ROW * 3, blink);
+        if (hud.relicPending() != 0) badge(g, x, y + ROW * 5, blink);
+        if (hud.passivePending() != 0) badge(g, x, y + ROW * 6, blink);
         if (hud.attrPoints() > 0) badge(g, width / 2 + 6 + BW - 10, y + ROW * 7, blink);
     }
 
@@ -124,7 +129,7 @@ public class HubScreen extends Screen {
         g.renderOutline(x, y, w, CARD_H, UiKit.alpha(UiKit.EDGE, 0xFF));
         if (st == null || !st.inRun()) {
             g.drawCenteredString(font, "深淵に潜っていない", x + w / 2, y + 9, UiKit.TEXT);
-            g.drawCenteredString(font, "『出撃する』か /abyss quick で潜行を始める", x + w / 2, y + 23, UiKit.MUTED);
+            g.drawCenteredString(font, "『出撃する』か『職業と武器を選んで出撃』で潜行を始める", x + w / 2, y + 23, UiKit.MUTED);
             return;
         }
         var zone = GameData.zoneForFloor(Math.max(1, st.floor()));
